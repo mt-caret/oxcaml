@@ -40,6 +40,8 @@ type abstract_type_constr = [
   | `Eval
   | `Box
   | `Float32
+  | `Float16
+  | `Bfloat16
   | `Int8
   | `Int16
 ]
@@ -48,6 +50,8 @@ type abstract_non_value_type_constr = [
   | `Int32_u
   | `Int64_u
   | `Float32_u
+  | `Float16_u
+  | `Bfloat16_u
   | `Uint8_u
   | `Uint16_u
   | `Uint32_u
@@ -106,6 +110,8 @@ val type_string: type_expr
 val type_bytes: type_expr
 val type_float: type_expr
 val type_float32: type_expr
+val type_float16: type_expr
+val type_bfloat16: type_expr
 val type_bool: type_expr
 val type_unit: type_expr
 val type_exn: type_expr
@@ -137,6 +143,8 @@ val type_nativeint_u: type_expr
 val type_int32_u: type_expr
 val type_int64_u: type_expr
 val type_float32_u: type_expr
+val type_float16_u: type_expr
+val type_bfloat16_u: type_expr
 val type_uint8_u: type_expr
 val type_uint16_u: type_expr
 val type_uint32_u: type_expr
@@ -204,6 +212,8 @@ val path_string: Path.t
 val path_bytes: Path.t
 val path_float: Path.t
 val path_float32: Path.t
+val path_float16: Path.t
+val path_bfloat16: Path.t
 val path_bool: Path.t
 val path_unit: Path.t
 val path_exn: Path.t
@@ -237,6 +247,8 @@ val path_nativeint_u: Path.t
 val path_int32_u: Path.t
 val path_int64_u: Path.t
 val path_float32_u: Path.t
+val path_float16_u: Path.t
+val path_bfloat16_u: Path.t
 val path_uint8_u: Path.t
 val path_uint16_u: Path.t
 val path_uint32_u: Path.t

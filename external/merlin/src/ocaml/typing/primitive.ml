@@ -28,7 +28,7 @@ type unboxed_or_untagged_integer =
   | Untagged_int8
   | Untagged_int
 
-type unboxed_float = Unboxed_float64 | Unboxed_float32
+type unboxed_float = Unboxed_float64 | Unboxed_float32 | Unboxed_float16
 type unboxed_vector = Unboxed_vec128 | Unboxed_vec256 | Unboxed_vec512
 
 type boxed_integer = Boxed_int64 | Boxed_nativeint | Boxed_int32
@@ -471,9 +471,10 @@ let equal_unboxed_or_untagged_integer
         | Untagged_int8 | Untagged_int) as i1) i2 =
   i1 = i2
 let equal_unboxed_float
-      ((Unboxed_float32 | Unboxed_float64) as f1) f2 = f1 = f2
+      ((Unboxed_float16 | Unboxed_float32 | Unboxed_float64) as f1) f2 = f1 = f2
 let compare_unboxed_float
-      ((Unboxed_float32 | Unboxed_float64) as f1) f2 = Stdlib.compare f1 f2
+      ((Unboxed_float16 | Unboxed_float32 | Unboxed_float64) as f1) f2 =
+        Stdlib.compare f1 f2
 let equal_unboxed_vector
       ((Unboxed_vec128 | Unboxed_vec256 | Unboxed_vec512) as v1) v2 = v1 = v2
 let compare_unboxed_vector
@@ -838,6 +839,7 @@ module Primitive_reprs = struct
         "floatarray";
         "unboxed_float_array";
         "unboxed_float32_array";
+        "unboxed_float16_array";
         "int_array";
         "unboxed_int64_array";
         "unboxed_int32_array";
@@ -1279,6 +1281,10 @@ let prim_has_valid_reprs ~loc prim =
       exactly [Same_as_ocaml_repr C.float64; Same_as_ocaml_repr C.scannable]
     | "%unbox_float" ->
       exactly [Same_as_ocaml_repr C.scannable; Same_as_ocaml_repr C.float64]
+    | "%float16_of_float32_bits" ->
+      exactly [Same_as_ocaml_repr C.float32; Same_as_ocaml_repr C.float16]
+    | "%float16_to_float32_bits" ->
+      exactly [Same_as_ocaml_repr C.float16; Same_as_ocaml_repr C.float32]
     | "%box_float32" ->
       exactly [Same_as_ocaml_repr C.float32; Same_as_ocaml_repr C.scannable]
     | "%unbox_float32" ->

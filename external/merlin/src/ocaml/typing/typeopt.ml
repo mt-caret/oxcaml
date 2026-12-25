@@ -218,7 +218,7 @@ let rec classify ~classify_product env ty layout : _ classification =
              | `Extension_constructor | `Continuation
              | `Array | `Floatarray | `Iarray
              | `Atomic_loc
-             | `Float32
+             | `Float32 | `Float16 | `Bfloat16
              | `Int8x16
              | `Int16x8
              | `Int32x4
@@ -270,6 +270,7 @@ let rec classify ~classify_product env ty layout : _ classification =
       assert false
   end
   | Base (Float64, _) -> Unboxed_float Unboxed_float64
+  | Base (Float16, _) -> Unboxed_float Unboxed_float16
   | Base (Float32, _) -> Unboxed_float Unboxed_float32
   | Base (Bits8, _) -> Unboxed_int Untagged_int8
   | Base (Bits16, _) -> Unboxed_int Untagged_int16
@@ -311,8 +312,9 @@ and sort_to_scannable_product_element_kind elt_ty_for_error loc
       let open Jkind_axis.Separability in
       if le separability (upper_bound_if_is_always_gc_ignorable ())
         then Pint_scannable else Paddr_scannable
-  | Base ((Float64 | Float32 | Bits8 | Bits16 | Bits32 | Bits64 | Word |
-          Untagged_immediate | Vec128 | Vec256 | Vec512 | Mask), _) as c ->
+  | Base ((Float64 | Float32 | Float16 | Bits8 | Bits16 | Bits32 | Bits64 |
+          Word | Untagged_immediate | Vec128 | Vec256 | Vec512 | Mask), _)
+    as c ->
     raise (Error (loc, Mixed_product_array (c, elt_ty_for_error)))
   | Base (Void, _) ->
     raise (Error (loc, Unsupported_void_in_array))
@@ -333,7 +335,7 @@ let rec sort_to_ignorable_product_element_kind loc
   (* Scannable axes are irrelevant, since we already know we can ignore *)
   | Base (Scannable, _) | Box _ -> Pint_ignorable
   | Base (Float64, _) -> Punboxedfloat_ignorable Unboxed_float64
-  | Base (Float32, _) -> Punboxedfloat_ignorable Unboxed_float32
+  | Base ((Float32 | Float16), _) -> Punboxedfloat_ignorable Unboxed_float32
   | Base (Bits8, _) -> Punboxedoruntaggedint_ignorable Untagged_int8
   | Base (Bits16, _) -> Punboxedoruntaggedint_ignorable Untagged_int16
   | Base (Bits32, _) -> Punboxedoruntaggedint_ignorable Unboxed_int32
@@ -491,7 +493,7 @@ let value_kind_of_scannable_jkind env jkind =
     | Product _
     | Univar _
     | Genvar _
-    | Base ( ( Void | Untagged_immediate | Float64 | Float32 | Word
+    | Base ( ( Void | Untagged_immediate | Float64 | Float32 | Float16 | Word
              | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 | Vec256
              | Vec512 | Mask ),
              _ ) ->
@@ -1260,7 +1262,8 @@ let[@inline always] rec layout_of_const_sort_generic ~value_kind ~error
     Lambda.Punboxed_or_untagged_integer Unboxed_int32
   | Base Bits64 when Language_extension.(is_at_least Layouts Stable) ->
     Lambda.Punboxed_or_untagged_integer Unboxed_int64
-  | Base Float32 when Language_extension.(is_at_least Layouts Stable) ->
+  | Base (Float16 | Float32)
+    when Language_extension.(is_at_least Layouts Stable) ->
     Lambda.Punboxed_float Unboxed_float32
   | Base Vec128 when Language_extension.(is_at_least Layouts Stable) &&
                      Language_extension.(is_at_least SIMD Stable) ->
@@ -1288,7 +1291,7 @@ let[@inline always] rec layout_of_const_sort_generic ~value_kind ~error
     (* CR box: This may have to be updated once addressability affects boxed
        representations *)
     layout_of_const_sort_generic ~value_kind ~error const
-  | ((  Base (Void | Float32 | Float64 | Word | Bits8 |
+  | ((  Base (Void | Float16 | Float32 | Float64 | Word | Bits8 |
              Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask)
       | Product _) as const) ->
     error const
@@ -1304,7 +1307,7 @@ let layout env loc sort ty =
         raise (Error (loc, Sort_without_extension (Jkind.Sort.of_const const,
                                                    Alpha,
                                                    Some ty)))
-      | Base Float32 as const ->
+      | Base (Float16 | Float32) as const ->
         raise (Error (loc, Small_number_sort_without_extension
                              (Jkind.Sort.of_const const, Some ty)))
       | Base (Vec128 | Vec256 | Vec512 | Mask) as const ->
@@ -1329,7 +1332,7 @@ let layout_of_sort loc sort =
       raise (Error (loc, Sort_without_extension (Jkind.Sort.of_const const,
                                                  Alpha,
                                                  None)))
-    | Base Float32 as const ->
+    | Base (Float16 | Float32) as const ->
       raise (Error (loc, Small_number_sort_without_extension
                            (Jkind.Sort.of_const const, None)))
     | Base (Vec128 | Vec256 | Vec512 | Mask) as const ->

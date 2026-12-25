@@ -2216,7 +2216,7 @@ let compute_repr_summary env lbls =
         | Some elt -> begin
           let rec summarize : mixed_block_element -> unit = function
             | Float64 -> repr_summary.float64s <- true
-            | Float32 | Bits8 | Bits16 | Bits32 | Bits64
+            | Float32 | Float16 | Bits8 | Bits16 | Bits32 | Bits64
             | Vec128 | Vec256 | Vec512 | Mask | Word
             | Untagged_immediate | Product _ ->
                 repr_summary.non_float64_unboxed_fields <- true
@@ -4509,8 +4509,8 @@ let make_native_repr
     Unextended_bits16
   | Native_repr_attr_present Unsafe_unextended,
     (Poly | Sort (Product _ | Addressable _ | Base (Scannable | Void | Bits32 |
-      Bits64 | Word | Untagged_immediate | Float32 | Float64 | Vec128 | Vec256 |
-      Vec512 | Mask))) ->
+      Bits64 | Word | Untagged_immediate | Float16 | Float32 | Float64 |
+      Vec128 | Vec256 | Vec512 | Mask))) ->
     Error.log_and_raise core_type.ptyp_loc
       (Bad_native_repr_attr Unsafe_unextended)
   | Native_repr_attr_present Unsafe_unextended, Sort (Univar _ | Genvar _) ->

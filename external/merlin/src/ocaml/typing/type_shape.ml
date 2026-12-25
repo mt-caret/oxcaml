@@ -304,6 +304,7 @@ module Type_decl_shape = struct
        a place to put them. See the CR on [Layout] at the top of this file. *)
     | Types.Scannable _ -> Layout.base Scannable
     | Types.Float64 -> Layout.base Float64
+    | Types.Float16 -> Layout.base Float16
     | Types.Float32 -> Layout.base Float32
     | Types.Bits8 -> Layout.base Bits8
     | Types.Bits16 -> Layout.base Bits16

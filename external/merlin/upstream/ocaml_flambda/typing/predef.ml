@@ -54,6 +54,8 @@ type abstract_type_constr = [
   | `Eval
   | `Box
   | `Float32
+  | `Float16
+  | `Bfloat16
   | `Int8
   | `Int16
 ]
@@ -62,6 +64,8 @@ type abstract_non_value_type_constr = [
   | `Int32_u
   | `Int64_u
   | `Float32_u
+  | `Float16_u
+  | `Bfloat16_u
   | `Uint8_u
   | `Uint16_u
   | `Uint32_u
@@ -179,7 +183,11 @@ let simd_stable_extension_type_constrs : type_constr list = [
 
 let small_number_extension_type_constrs : type_constr list = [
   `Float32;
+  `Float16;
+  `Bfloat16;
   `Float32_u;
+  `Float16_u;
+  `Bfloat16_u;
   `Int8;
   `Int16;
   `Uint8_u;
@@ -207,6 +215,8 @@ and ident_char = ident_create "char"
 and ident_bytes = ident_create "bytes"
 and ident_float = ident_create "float"
 and ident_float32 = ident_create "float32"
+and ident_float16 = ident_create "float16"
+and ident_bfloat16 = ident_create "bfloat16"
 and ident_bool = ident_create "bool"
 and ident_unit = ident_create "unit"
 and ident_exn = ident_create "exn"
@@ -235,6 +245,8 @@ and ident_nativeint_u = ident_create "nativeint_u"
 and ident_int32_u = ident_create "int32_u"
 and ident_int64_u = ident_create "int64_u"
 and ident_float32_u = ident_create "float32_u"
+and ident_float16_u = ident_create "float16_u"
+and ident_bfloat16_u = ident_create "bfloat16_u"
 and ident_uint8_u = ident_create "uint8_u"
 and ident_uint16_u = ident_create "uint16_u"
 and ident_uint32_u = ident_create "uint32_u"
@@ -299,12 +311,16 @@ let ident_of_type_constr : type_constr -> Ident.t = function
   | `Eval -> ident_eval
   | `Box -> ident_box
   | `Float32 -> ident_float32
+  | `Float16 -> ident_float16
+  | `Bfloat16 -> ident_bfloat16
   | `Int8 -> ident_int8
   | `Int16 -> ident_int16
   | `Nativeint_u -> ident_nativeint_u
   | `Int32_u -> ident_int32_u
   | `Int64_u -> ident_int64_u
   | `Float32_u -> ident_float32_u
+  | `Float16_u -> ident_float16_u
+  | `Bfloat16_u -> ident_bfloat16_u
   | `Uint8_u -> ident_uint8_u
   | `Uint16_u -> ident_uint16_u
   | `Uint32_u -> ident_uint32_u
@@ -346,6 +362,8 @@ and path_char = Pident ident_char
 and path_bytes = Pident ident_bytes
 and path_float = Pident ident_float
 and path_float32 = Pident ident_float32
+and path_float16 = Pident ident_float16
+and path_bfloat16 = Pident ident_bfloat16
 and path_bool = Pident ident_bool
 and path_unit = Pident ident_unit
 and path_exn = Pident ident_exn
@@ -370,6 +388,8 @@ and path_nativeint_u = Pident ident_nativeint_u
 and path_int32_u = Pident ident_int32_u
 and path_int64_u = Pident ident_int64_u
 and path_float32_u = Pident ident_float32_u
+and path_float16_u = Pident ident_float16_u
+and path_bfloat16_u = Pident ident_bfloat16_u
 and path_uint8_u = Pident ident_uint8_u
 and path_uint16_u = Pident ident_uint16_u
 and path_uint32_u = Pident ident_uint32_u
@@ -453,6 +473,8 @@ and type_char = tconstr path_char []
 and type_bytes = tconstr path_bytes []
 and type_float = tconstr path_float []
 and type_float32 = tconstr path_float32 []
+and type_float16 = tconstr path_float16 []
+and type_bfloat16 = tconstr path_bfloat16 []
 and type_bool = tconstr path_bool []
 and type_unit = tconstr path_unit []
 and type_exn = tconstr path_exn []
@@ -484,6 +506,8 @@ and type_nativeint_u = tconstr path_nativeint_u []
 and type_int32_u = tconstr path_int32_u []
 and type_int64_u = tconstr path_int64_u []
 and type_float32_u = tconstr path_float32_u []
+and type_float16_u = tconstr path_float16_u []
+and type_bfloat16_u = tconstr path_bfloat16_u []
 and type_uint8_u = tconstr path_uint8_u []
 and type_uint16_u = tconstr path_uint16_u []
 and type_uint32_u = tconstr path_uint32_u []
@@ -958,6 +982,8 @@ let decl_of_type_constr type_constr =
     decl0 ~jkind:(builtin Jkind.Const.Builtin.kind_of_unboxed_int64) ()
   | `Float32_u ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.kind_of_unboxed_float32) ()
+  | `Float16_u | `Bfloat16_u ->
+    decl0 ~jkind:(builtin Jkind.Const.Builtin.kind_of_unboxed_float16) ()
   (* The unboxed unsigned integer types are abstract: they support no
      operations and exist only to be distinct from their signed
      counterparts, e.g. for use as GADT indices. *)
@@ -1223,7 +1249,7 @@ let decl_of_type_constr type_constr =
   | `Mask ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data)
       ~unboxed_jkind:Jkind.Const.Builtin.kind_of_unboxed_mask ()
-  | `Float32 ->
+  | `Float16 | `Bfloat16 | `Float32 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data) ()
   | `Int8 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immediate)
@@ -1267,8 +1293,9 @@ let build_initial_env add_type add_extension add_jkind empty_env =
               constructor; should this have Constructor_mixed shape?" in
         match (sort : Jkind_types.Sort.Const.t) with
         | Base Scannable -> ()
-        | Base (Void | Untagged_immediate | Float32 | Float64 | Word | Bits8 |
-              Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask)
+        | Base (Void | Untagged_immediate | Float16 | Float32 | Float64 | Word |
+              Bits8 | Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 |
+              Mask)
         | Univar _ | Genvar _ | Product _ | Addressable _ -> raise_error ())
       l;
     add_extension id

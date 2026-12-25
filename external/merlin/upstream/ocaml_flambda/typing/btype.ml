@@ -1665,6 +1665,22 @@ module Jkind0 = struct
           name = "float32 mod everything"
         }
 
+      let float16 =
+        { jkind =
+            mk_jkind (base Float16 Scannable_axes.max)
+              ~crossing:Mode.Crossing.max
+              ~externality:Mod_bounds.Externality.min;
+          name = "float16"
+        }
+
+      let kind_of_unboxed_float16 =
+        { jkind =
+            mk_jkind (base Float16 Scannable_axes.max)
+              ~crossing:cross_all_except_staticity
+              ~externality:Mod_bounds.Externality.min;
+          name = "float16 mod everything"
+        }
+
       let word =
         { jkind =
             mk_jkind (base Word Scannable_axes.max)
@@ -1886,6 +1902,7 @@ module Jkind0 = struct
           untagged_immediate;
           float64;
           float32;
+          float16;
           word;
           bits8;
           bits16;
@@ -1904,6 +1921,7 @@ module Jkind0 = struct
           kind_of_untagged_int;
           kind_of_unboxed_float;
           kind_of_unboxed_float32;
+          kind_of_unboxed_float16;
           kind_of_unboxed_nativeint;
           kind_of_unboxed_int8;
           kind_of_unboxed_int16;

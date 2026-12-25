@@ -26,7 +26,7 @@ type unboxed_or_untagged_integer =
   (** [Untagged_int] is used for [int#] and when you write [int[@untagged]] on
       [external] declarations. *)
 
-type unboxed_float = Unboxed_float64 | Unboxed_float32
+type unboxed_float = Unboxed_float64 | Unboxed_float32 | Unboxed_float16
 type unboxed_vector = Unboxed_vec128 | Unboxed_vec256 | Unboxed_vec512
 
 type boxed_integer = Boxed_int64 | Boxed_nativeint | Boxed_int32

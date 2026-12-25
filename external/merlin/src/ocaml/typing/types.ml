@@ -543,6 +543,7 @@ and mixed_block_element =
   | Scannable of Jkind_types.Scannable_axes.t
   | Float64
   | Float32
+  | Float16
   | Bits8
   | Bits16
   | Untagged_immediate
@@ -953,6 +954,7 @@ let rec equal_mixed_block_element_up_to_scannable_axes e1 e2 =
   match e1, e2 with
   | Scannable _, Scannable _
   | Float64, Float64 | Float32, Float32
+  | Float16, Float16
   | Word, Word | Untagged_immediate, Untagged_immediate
   | Bits8, Bits8 | Bits16, Bits16
   | Bits32, Bits32 | Bits64, Bits64
@@ -965,7 +967,7 @@ let rec equal_mixed_block_element_up_to_scannable_axes e1 e2 =
          equal_mixed_block_element_up_to_scannable_axes es1 es2
   | Addressable e1, Addressable e2
     -> equal_mixed_block_element_up_to_scannable_axes e1 e2
-  | ( Scannable _ | Float64 | Float32 | Word | Untagged_immediate
+  | ( Scannable _ | Float64 | Float32 | Float16 | Word | Untagged_immediate
     | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask
     | Product _ | Void | Addressable _ ), _
     -> false
@@ -978,6 +980,7 @@ let rec compare_mixed_block_element e1 e2 =
     | Equal -> 0
     | Not_le -> 1)
   | Float64, Float64 | Float32, Float32
+  | Float16, Float16
   | Word, Word | Untagged_immediate, Untagged_immediate
   | Bits8, Bits8 | Bits16, Bits16 | Bits32, Bits32 | Bits64, Bits64
   | Vec128, Vec128 | Vec256, Vec256 | Vec512, Vec512
@@ -993,6 +996,8 @@ let rec compare_mixed_block_element e1 e2 =
   | _, Float64 -> 1
   | Float32, _ -> -1
   | _, Float32 -> 1
+  | Float16, _ -> -1
+  | _, Float16 -> 1
   | Word, _ -> -1
   | _, Word -> 1
   | Untagged_immediate, _ -> -1
@@ -1120,6 +1125,7 @@ let mixed_block_element_of_base (base : Jkind_types.Sort.base) scannable_axes
   | Bits32 -> Bits32
   | Bits64 -> Bits64
   | Float32 -> Float32
+  | Float16 -> Float16
   | Float64 -> Float64
   | Untagged_immediate -> Untagged_immediate
   | Vec128 -> Vec128
@@ -1163,7 +1169,8 @@ let rec mixed_block_element_of_const_layout
 let rec is_scannable_element = function
   | Scannable _ -> true
   | Addressable elt -> is_scannable_element elt
-  | Float64 | Float32 | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 | Vec256
+  | Float64 | Float32 | Float16 | Bits8 | Bits16 | Bits32 | Bits64
+  | Vec128 | Vec256
   | Vec512 | Mask | Word | Untagged_immediate | Void | Product _ ->
     false
 
@@ -1253,6 +1260,7 @@ type arg_signature = {
 let rec mixed_block_element_to_string = function
   | Scannable _ -> "Scannable"
   | Float32 -> "Float32"
+  | Float16 -> "Float16"
   | Float64 -> "Float64"
   | Bits8 -> "Bits8"
   | Bits16 -> "Bits16"
@@ -1275,6 +1283,7 @@ let rec mixed_block_element_to_string = function
 let rec mixed_block_element_to_lowercase_string = function
   | Scannable _ -> "scannable"
   | Float32 -> "float32"
+  | Float16 -> "float16"
   | Float64 -> "float64"
   | Bits8 -> "bits8"
   | Bits16 -> "bits16"

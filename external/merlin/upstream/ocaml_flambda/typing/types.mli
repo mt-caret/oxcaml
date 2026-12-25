@@ -961,6 +961,7 @@ and mixed_block_element =
   | Scannable of Jkind_types.Scannable_axes.t
   | Float64
   | Float32
+  | Float16
   | Bits8
   | Bits16
   | Untagged_immediate

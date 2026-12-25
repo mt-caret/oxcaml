@@ -19,6 +19,7 @@ module Sort = struct
     | Untagged_immediate
     | Float64
     | Float32
+    | Float16
     | Word
     | Bits8
     | Bits16
@@ -91,6 +92,7 @@ module Sort = struct
     | Untagged_immediate, Untagged_immediate
     | Float64, Float64
     | Float32, Float32
+    | Float16, Float16
     | Word, Word
     | Bits8, Bits8
     | Bits16, Bits16
@@ -101,8 +103,9 @@ module Sort = struct
     | Vec512, Vec512
     | Mask, Mask ->
       true
-    | ( ( Void | Scannable | Untagged_immediate | Float64 | Float32 | Word
-        | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask ),
+    | ( ( Void | Scannable | Untagged_immediate | Float64 | Float32 | Float16
+        | Word | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512
+        | Mask ),
         _ ) ->
       false
 
@@ -112,6 +115,7 @@ module Sort = struct
     | Untagged_immediate -> "untagged_immediate"
     | Float64 -> "float64"
     | Float32 -> "float32"
+    | Float16 -> "float16"
     | Word -> "word"
     | Bits8 -> "bits8"
     | Bits16 -> "bits16"
@@ -124,7 +128,8 @@ module Sort = struct
 
   let base_is_addressable = function
     | Scannable | Word | Bits64 | Vec128 | Vec256 | Vec512 | Mask -> true
-    | Void | Untagged_immediate | Float64 | Float32 | Bits8 | Bits16 | Bits32 ->
+    | Void | Untagged_immediate | Float64 | Float32 | Float16 | Bits8 | Bits16
+    | Bits32 ->
       false
 
   let base_implied_externality ~separability : base -> Jkind_axis.Externality.t
@@ -134,8 +139,8 @@ module Sort = struct
       | Non_pointer -> External
       | Non_pointer64 -> External64
       | Non_float | Separable | Maybe_separable -> Internal)
-    | Void | Untagged_immediate | Float64 | Float32 | Word | Bits8 | Bits16
-    | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask ->
+    | Void | Untagged_immediate | Float64 | Float32 | Float16 | Word | Bits8
+    | Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask ->
       External
 
   (* Global association list mapping poly vars to names for printing *)
@@ -247,8 +252,9 @@ module Sort = struct
     let rec all_void = function
       | Base Void -> true
       | Base
-          ( Scannable | Untagged_immediate | Float64 | Float32 | Bits8 | Bits16
-          | Bits32 | Bits64 | Word | Vec128 | Vec256 | Vec512 | Mask ) ->
+          ( Scannable | Untagged_immediate | Float64 | Float32 | Float16 | Bits8
+          | Bits16 | Bits32 | Bits64 | Word | Vec128 | Vec256 | Vec512 | Mask )
+        ->
         false
       | Univar _ -> Misc.fatal_error "Sort.Const.all_void: Univar"
       | Genvar _ -> Misc.fatal_error "Sort.Const.all_void: Genvar"
@@ -267,8 +273,9 @@ module Sort = struct
     let rec is_scannable = function
       | Base Scannable -> true
       | Base
-          ( Void | Untagged_immediate | Float64 | Float32 | Bits8 | Bits16
-          | Bits32 | Bits64 | Word | Vec128 | Vec256 | Vec512 | Mask ) ->
+          ( Void | Untagged_immediate | Float64 | Float32 | Float16 | Bits8
+          | Bits16 | Bits32 | Bits64 | Word | Vec128 | Vec256 | Vec512 | Mask )
+        ->
         false
       | Product _ | Univar _ | Genvar _ -> false
       | Addressable t -> is_scannable t
@@ -282,6 +289,8 @@ module Sort = struct
     let float64 = Base Float64
 
     let float32 = Base Float32
+
+    let float16 = Base Float16
 
     let word = Base Word
 
@@ -312,6 +321,7 @@ module Sort = struct
               | Untagged_immediate -> "Untagged_immediate"
               | Float64 -> "Float64"
               | Float32 -> "Float32"
+              | Float16 -> "Float16"
               | Word -> "Word"
               | Bits8 -> "Bits8"
               | Bits16 -> "Bits16"
@@ -393,6 +403,8 @@ module Sort = struct
 
     let some_float32 = Some float32
 
+    let some_float16 = Some float16
+
     let some_word = Some word
 
     let some_bits8 = Some bits8
@@ -417,6 +429,7 @@ module Sort = struct
       | Untagged_immediate -> some_untagged_immediate
       | Float64 -> some_float64
       | Float32 -> some_float32
+      | Float16 -> some_float16
       | Word -> some_word
       | Bits8 -> some_bits8
       | Bits16 -> some_bits16
@@ -480,6 +493,7 @@ module Sort = struct
         | Untagged_immediate -> "Untagged_immediate"
         | Float64 -> "Float64"
         | Float32 -> "Float32"
+        | Float16 -> "Float16"
         | Word -> "Word"
         | Bits8 -> "Bits8"
         | Bits16 -> "Bits16"
@@ -608,6 +622,8 @@ module Sort = struct
 
       let float32 = Base Float32
 
+      let float16 = Base Float16
+
       let word = Base Word
 
       let bits8 = Base Bits8
@@ -632,6 +648,7 @@ module Sort = struct
         | Untagged_immediate -> untagged_immediate
         | Float64 -> float64
         | Float32 -> float32
+        | Float16 -> float16
         | Word -> word
         | Bits8 -> bits8
         | Bits16 -> bits16
@@ -661,6 +678,8 @@ module Sort = struct
 
       let float32 = Some T.float32
 
+      let float16 = Some T.float16
+
       let word = Some T.word
 
       let bits8 = Some T.bits8
@@ -685,6 +704,7 @@ module Sort = struct
         | Untagged_immediate -> untagged_immediate
         | Float64 -> float64
         | Float32 -> float32
+        | Float16 -> float16
         | Word -> word
         | Bits8 -> bits8
         | Bits16 -> bits16
@@ -719,6 +739,8 @@ module Sort = struct
 
       let float32 = Base Float32
 
+      let float16 = Base Float16
+
       let word = Base Word
 
       let bits8 = Base Bits8
@@ -743,6 +765,7 @@ module Sort = struct
         | Untagged_immediate -> untagged_immediate
         | Float64 -> float64
         | Float32 -> float32
+        | Float16 -> float16
         | Word -> word
         | Bits8 -> bits8
         | Bits16 -> bits16
@@ -1227,7 +1250,7 @@ module Layout = struct
 
     let implied_box_axes : t -> Scannable_axes.t = function
       (* Non-addressable bases *)
-      | Base ((Void | Bits8 | Bits16 | Untagged_immediate), _) ->
+      | Base ((Void | Bits8 | Bits16 | Float16 | Untagged_immediate), _) ->
         { nullability = Non_null; separability = Non_pointer }
       | Base ((Bits32 | Float32), _) ->
         { nullability = Non_null; separability = Non_pointer64 }
@@ -1350,6 +1373,8 @@ module Layout = struct
 
       let float32 = Base (Sort.Float32, Scannable_axes.max)
 
+      let float16 = Base (Sort.Float16, Scannable_axes.max)
+
       let word = Base (Sort.Word, Scannable_axes.max)
 
       let untagged_immediate = Base (Sort.Untagged_immediate, Scannable_axes.max)
@@ -1418,6 +1443,7 @@ module Layout = struct
         | Untagged_immediate, _ -> untagged_immediate
         | Float64, _ -> float64
         | Float32, _ -> float32
+        | Float16, _ -> float16
         | Word, _ -> word
         | Bits8, _ -> bits8
         | Bits16, _ -> bits16
