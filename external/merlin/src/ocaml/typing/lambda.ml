@@ -22,6 +22,7 @@ type boxed_vector = Primitive.boxed_vector =
 type unboxed_float = Primitive.unboxed_float =
   | Unboxed_float64
   | Unboxed_float32
+  | Unboxed_float16
 
 type unboxed_or_untagged_integer = Primitive.unboxed_or_untagged_integer =
   | Unboxed_int64
