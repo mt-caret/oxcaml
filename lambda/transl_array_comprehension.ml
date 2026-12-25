@@ -732,6 +732,7 @@ let initial_array ~loc ~array_kind ~array_size ~array_sizing =
       Immutable StrictOpt, make_untagged_int_vect ~loc array_size.var
     | Fixed_size, Punboxedoruntaggedintarray Untagged_int8 ->
       Immutable StrictOpt, make_untagged_int8_vect ~loc array_size.var
+    | Fixed_size, Punboxedfloatarray Unboxed_float16
     | Fixed_size, Punboxedoruntaggedintarray Untagged_int16 ->
       Immutable StrictOpt, make_untagged_int16_vect ~loc array_size.var
     | Fixed_size, Punboxedoruntaggedintarray Unboxed_int32 ->
@@ -747,7 +748,7 @@ let initial_array ~loc ~array_kind ~array_size ~array_sizing =
       Mutable, Resizable_array.make ~loc array_kind (float 0.)
     | Dynamic_size, Punboxedfloatarray Unboxed_float64 ->
       Mutable, Resizable_array.make ~loc array_kind (unboxed_float 0.)
-    | Dynamic_size, Punboxedfloatarray Unboxed_float32 ->
+    | Dynamic_size, Punboxedfloatarray (Unboxed_float16 | Unboxed_float32) ->
       Mutable, Resizable_array.make ~loc array_kind (unboxed_float32 0.)
     | Dynamic_size, Punboxedoruntaggedintarray Untagged_int ->
       Mutable, Resizable_array.make ~loc array_kind (untagged_int 0)
@@ -865,7 +866,7 @@ let body ~loc ~array_kind ~array_size ~array_sizing ~array ~index ~body =
              set_element_in_bounds elt.var,
              layout_unit ))
     | Pintarray | Paddrarray | Pgcignorableaddrarray | Pfloatarray
-    | Punboxedfloatarray (Unboxed_float64 | Unboxed_float32)
+    | Punboxedfloatarray (Unboxed_float64 | Unboxed_float16 | Unboxed_float32)
     | Punboxedoruntaggedintarray _ | Punboxedvectorarray _ | Punboxedmaskarray
       ->
       set_element_in_bounds body

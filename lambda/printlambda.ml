@@ -28,6 +28,7 @@ let unboxed_integer_suffix = function
 
 let unboxed_float_suffix = function
   | Unboxed_float64 -> "float"
+  | Unboxed_float16 -> "float16"
   | Unboxed_float32 -> "float32"
 
 let unboxed_vector_suffix = function
@@ -114,6 +115,7 @@ let array_ref_kind ppf k =
   | Pintarray_ref -> fprintf ppf "int"
   | Pfloatarray_ref mode -> fprintf ppf "float%a" pp_mode mode
   | Punboxedfloatarray_ref Unboxed_float64 -> fprintf ppf "unboxed_float"
+  | Punboxedfloatarray_ref Unboxed_float16 -> fprintf ppf "unboxed_float16"
   | Punboxedfloatarray_ref Unboxed_float32 -> fprintf ppf "unboxed_float32"
   | Punboxedoruntaggedintarray_ref i -> pp_print_string ppf (unboxed_integer i)
   | Punboxedvectorarray_ref Unboxed_vec128 -> fprintf ppf "unboxed_vec128"
@@ -148,6 +150,7 @@ let array_set_kind ppf k =
   | Pintarray_set -> fprintf ppf "int"
   | Pfloatarray_set -> fprintf ppf "float"
   | Punboxedfloatarray_set Unboxed_float64 -> fprintf ppf "unboxed_float"
+  | Punboxedfloatarray_set Unboxed_float16 -> fprintf ppf "unboxed_float16"
   | Punboxedfloatarray_set Unboxed_float32 -> fprintf ppf "unboxed_float32"
   | Punboxedoruntaggedintarray_set i -> pp_print_string ppf (unboxed_integer i)
   | Punboxedvectorarray_set Unboxed_vec128 -> fprintf ppf "unboxed_vec128"

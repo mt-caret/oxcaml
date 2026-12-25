@@ -74,6 +74,8 @@ val gp_x_dwarf_encoding : gp_x -> int
 
 val reg_d : Reg.t -> scalar_d
 
+val reg_h : Reg.t -> [`Reg of [`Neon of [`Scalar of [`H]]]] Ast.Operand.t
+
 val reg_s : Reg.t -> scalar_s
 
 (** Address a Float register as S to access its lower 32 bits. Used for

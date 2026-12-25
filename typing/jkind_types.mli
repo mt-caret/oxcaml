@@ -51,6 +51,7 @@ module Sort : sig
     | Untagged_immediate
     | Float64
     | Float32
+    | Float16
     | Word
     | Bits8
     | Bits16

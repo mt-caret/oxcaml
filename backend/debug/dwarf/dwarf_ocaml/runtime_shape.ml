@@ -121,6 +121,7 @@ module Runtime_layout = struct
     | Scannable -> Other Value
     | Untagged_immediate -> Other Untagged_immediate
     | Float64 -> Other Float64
+    | Float16 -> Other Bits16
     | Float32 -> Other Float32
     | Word -> Other Word
     | Bits8 -> Other Bits8

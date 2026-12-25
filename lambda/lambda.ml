@@ -644,6 +644,7 @@ and array_index_kind =
 and unboxed_float = Primitive.unboxed_float =
   | Unboxed_float64
   | Unboxed_float32
+  | Unboxed_float16
 
 and unboxed_or_untagged_integer = Primitive.unboxed_or_untagged_integer =
   | Unboxed_int64
@@ -2260,7 +2261,7 @@ let rec transl_mixed_product_element (element : Types.mixed_block_element)
     in
     Pvalue { generic_value with raw_kind }
   | Float64 -> Punboxed_float Unboxed_float64
-  | Float32 -> Punboxed_float Unboxed_float32
+  | Float16 | Float32 -> Punboxed_float Unboxed_float32
   | Bits8 -> Punboxed_or_untagged_integer Untagged_int8
   | Bits16 -> Punboxed_or_untagged_integer Untagged_int16
   | Bits32 -> Punboxed_or_untagged_integer Unboxed_int32
@@ -3384,7 +3385,7 @@ let rec layout_of_const_sort (c : Jkind.Sort.Const.t) : layout =
   match c with
   | Base Scannable -> layout_any_value
   | Base Float64 -> layout_unboxed_float Unboxed_float64
-  | Base Float32 -> layout_unboxed_float Unboxed_float32
+  | Base (Float16 | Float32) -> layout_unboxed_float Unboxed_float32
   | Base Word -> layout_unboxed_nativeint
   | Base Bits8 -> layout_unboxed_int8
   | Base Bits16 -> layout_unboxed_int16
@@ -3989,6 +3990,7 @@ let array_element_size_in_bytes (array_kind : array_kind) =
   match array_kind with
   | Pgenarray | Paddrarray | Pgcignorableaddrarray | Pintarray | Pfloatarray ->
     8
+  | Punboxedfloatarray Unboxed_float16 -> 2
   | Punboxedfloatarray Unboxed_float32 ->
     (* float32_u arrays are packed *)
     4

@@ -610,6 +610,12 @@ let array_vec_primitives = lazy (
   in
   (let ( let* ) x f = List.concat_map f x in
    let* array_type, load_prim, set_prim = array_types_and_primitives in
+   (* FP16 and BF16 share the raw packed 16-bit memory operations. *)
+   let* array_type =
+     match array_type with
+     | "untagged_int16_array" -> [array_type; "unboxed_float16_array"]
+     | _ -> [array_type]
+   in
    let* size_str, size = vec_sizes in
    let* index_kind, index_kind_sigil = index_kinds in
    let* unsafe, unsafe_sigil = [ (false, ""); (true, "u") ] in
@@ -741,6 +747,9 @@ let lookup_primitive_unspecialized loc ~poly_mode ~poly_sort pos p =
     Primitive (prim, 2)
   in
   let prim = match p.prim_name with
+    (* The low 16 bits of a Float32 register carry either 16-bit format.
+       These internal casts perform no floating-point arithmetic. *)
+    | "%float16_of_float32_bits" | "%float16_to_float32_bits" -> Identity
     | "%identity" -> Identity
     | "%bytes_to_string" -> Primitive (Pbytes_to_string, 1)
     | "%bytes_of_string" -> Primitive (Pbytes_of_string, 1)
@@ -1523,6 +1532,8 @@ let glb_array_type loc t1 t2 =
     raise(Error(loc, Invalid_floatarray_glb))
   | Punboxedfloatarray Unboxed_float64, Punboxedfloatarray Unboxed_float64 ->
     Punboxedfloatarray Unboxed_float64
+  | Punboxedfloatarray Unboxed_float16, Punboxedfloatarray Unboxed_float16 ->
+    Punboxedfloatarray Unboxed_float16
   | Punboxedfloatarray Unboxed_float32, Punboxedfloatarray Unboxed_float32 ->
     Punboxedfloatarray Unboxed_float32
   | Punboxedfloatarray _, _ | _, Punboxedfloatarray _ ->
@@ -1616,6 +1627,9 @@ let glb_array_ref_type loc t1 t2 =
   | Punboxedfloatarray_ref Unboxed_float64,
     Punboxedfloatarray Unboxed_float64 ->
     Punboxedfloatarray_ref Unboxed_float64
+  | Punboxedfloatarray_ref Unboxed_float16,
+    Punboxedfloatarray Unboxed_float16 ->
+    Punboxedfloatarray_ref Unboxed_float16
   | Punboxedfloatarray_ref Unboxed_float32,
     Punboxedfloatarray Unboxed_float32 ->
     Punboxedfloatarray_ref Unboxed_float32
@@ -1727,6 +1741,9 @@ let glb_array_set_type loc t1 t2 =
   | Punboxedfloatarray_set Unboxed_float64,
     Punboxedfloatarray Unboxed_float64 ->
     Punboxedfloatarray_set Unboxed_float64
+  | Punboxedfloatarray_set Unboxed_float16,
+    Punboxedfloatarray Unboxed_float16 ->
+    Punboxedfloatarray_set Unboxed_float16
   | Punboxedfloatarray_set Unboxed_float32,
     Punboxedfloatarray Unboxed_float32 ->
     Punboxedfloatarray_set Unboxed_float32
@@ -1822,7 +1839,7 @@ let peek_or_poke_layout ~prim_name error_loc env ~poly_sort contents_repr ty
       : Lambda.peek_or_poke =
   let sort = sort_of_native_repr ~poly_sort contents_repr in
   match Typeopt.layout env error_loc sort ty with
-  | Punboxed_float Unboxed_float32 -> Ppp_unboxed_float32
+  | Punboxed_float (Unboxed_float16 | Unboxed_float32) -> Ppp_unboxed_float32
   | Punboxed_float Unboxed_float64 -> Ppp_unboxed_float
   | Punboxed_or_untagged_integer Untagged_int8 -> Ppp_untagged_int8
   | Punboxed_or_untagged_integer Untagged_int16 -> Ppp_untagged_int16

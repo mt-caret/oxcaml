@@ -285,6 +285,10 @@ module With_subkind : sig
 
   val naked_float32 : t
 
+  val external_float16 : t
+
+  val is_external_float16 : t -> bool
+
   val naked_float : t
 
   val naked_int8 : t

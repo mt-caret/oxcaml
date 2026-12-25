@@ -239,6 +239,7 @@ type exttype =
   | XInt32
   | XInt64
   | XMask
+  | XFloat16
   | XFloat32
   | XFloat
   | XVec128
@@ -250,8 +251,8 @@ type exttype =
 
 let is_dummy_exttype = function
   | XDummy_int | XDummy_float -> true
-  | XInt | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat32 | XFloat
-  | XVec128 | XVec256 | XVec512 | XFat_pointer ->
+  | XInt | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat16 | XFloat32
+  | XFloat | XVec128 | XVec256 | XVec512 | XFat_pointer ->
     false
 
 let machtype_of_exttype = function
@@ -265,7 +266,7 @@ let machtype_of_exttype = function
   | XInt64 -> typ_int
   | XMask -> typ_mask
   | XFloat -> typ_float
-  | XFloat32 -> typ_float32
+  | XFloat16 | XFloat32 -> typ_float32
   | XVec128 -> typ_vec128
   | XVec256 -> typ_vec256
   | XVec512 -> typ_vec512
@@ -1075,9 +1076,9 @@ let equal_symbol left right =
   && equal_machtype left.sym_type right.sym_type
 
 let equal_exttype
-    (( XInt | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat32 | XFloat
-     | XVec128 | XVec256 | XVec512 | XDummy_int | XDummy_float | XFat_pointer )
-     as left) right =
+    (( XInt | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat16 | XFloat32
+     | XFloat | XVec128 | XVec256 | XVec512 | XDummy_int | XDummy_float
+     | XFat_pointer ) as left) right =
   (* we can use polymorphic compare as long as exttype is all constant
      constructors *)
   Stdlib.( = ) left right

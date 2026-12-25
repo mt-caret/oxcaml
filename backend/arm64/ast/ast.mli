@@ -167,6 +167,8 @@ module Reg : sig
 
   val reg_s : int -> [`Neon of [`Scalar of [`S]]] t
 
+  val reg_h : int -> [`Neon of [`Scalar of [`H]]] t
+
   val reg_q : int -> [`Neon of [`Scalar of [`Q]]] t
 
   val reg_v2d : int -> [`Neon of [`Vector of [`V2D] * [`D]]] t
@@ -1371,7 +1373,7 @@ module Instruction_name : sig
         (pair, [`Reg of [`GP of [< `W]]] * [`Mem of Addressing_mode.single]) t
     | STR_simd_and_fp :
         ( pair,
-          [`Reg of [`Neon of [`Scalar of [< `D | `S | `Q]]]]
+          [`Reg of [`Neon of [`Scalar of [< `D | `S | `H | `Q]]]]
           * [`Mem of Addressing_mode.single] )
         t
     | SUBS_immediate :

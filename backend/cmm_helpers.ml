@@ -2629,7 +2629,7 @@ module Extended_machtype = struct
       Misc.fatal_error "No unique Extended_machtype for layout [Pbottom]"
     | Psplicevar ident -> Lambda.fatal_error_unevaluated_splice_var ident
     | Punboxed_float Unboxed_float64 -> typ_float
-    | Punboxed_float Unboxed_float32 -> typ_float32
+    | Punboxed_float (Unboxed_float16 | Unboxed_float32) -> typ_float32
     | Punboxed_vector Unboxed_vec128 -> typ_vec128
     | Punboxed_vector Unboxed_vec256 -> typ_vec256
     | Punboxed_vector Unboxed_vec512 -> typ_vec512

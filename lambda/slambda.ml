@@ -471,6 +471,7 @@ end = struct
 
   and symbol_arg_of_unboxed_float = function
     | Unboxed_float64 -> "float64"
+    | Unboxed_float16 -> "float16"
     | Unboxed_float32 -> "float32"
 
   and symbol_arg_of_unboxed_or_untagged_integer = function

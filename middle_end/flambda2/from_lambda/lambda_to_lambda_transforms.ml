@@ -592,6 +592,14 @@ let makearray_dynamic0 env (lambda_array_kind : L.array_kind)
         (makearray_dynamic_singleton "" mode ~length
            ~init:(Some (Same_as_ocaml_repr S.scannable, L.Lvar init))
            loc) )
+  | Punboxedfloatarray Unboxed_float16 ->
+    makearray_dynamic_singleton_uninitialized "untagged_int16" ~length mode loc
+    |> initialize_array env loc ~length (Punboxedfloatarray_set Unboxed_float16)
+         (Thirty_two_or_less
+            { width = Sixteen;
+              zero_init = Lconst (Const_base (Const_unboxed_float32 "0"))
+            })
+         ~init
   | Punboxedfloatarray Unboxed_float32 ->
     makearray_dynamic_singleton_uninitialized "unboxed_float32" ~length mode loc
     |> initialize_array env loc ~length (Punboxedfloatarray_set Unboxed_float32)
@@ -1159,8 +1167,8 @@ let rec split_vectors_in_sort (sort : S.t) : S.t =
   | Base Vec512 -> split_vector_sort Boxed_vec512
   | Base Mask -> S.bits64
   | Base
-      ( Void | Scannable | Untagged_immediate | Float64 | Float32 | Word | Bits8
-      | Bits16 | Bits32 | Bits64 | Vec128 )
+      ( Void | Scannable | Untagged_immediate | Float64 | Float32 | Word
+      | Float16 | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 )
   | Univar _ | Genvar _ ->
     sort
   | Product sorts -> S.product (List.map split_vectors_in_sort sorts)
@@ -1170,8 +1178,8 @@ let rec sort_involves_split_vectors (sort : S.t) =
   match sort with
   | Base (Vec256 | Vec512 | Mask) -> true
   | Base
-      ( Void | Scannable | Untagged_immediate | Float64 | Float32 | Word | Bits8
-      | Bits16 | Bits32 | Bits64 | Vec128 )
+      ( Void | Scannable | Untagged_immediate | Float64 | Float32 | Word
+      | Float16 | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 )
   | Univar _ | Genvar _ ->
     false
   | Product sorts -> List.exists sort_involves_split_vectors sorts
@@ -1230,8 +1238,8 @@ let rec unboxed_product_leaves ~loc (sort : S.t) arg =
   | Addressable sort -> unboxed_product_leaves ~loc sort arg
   | Base Void -> []
   | Base
-      ( Scannable | Untagged_immediate | Float64 | Float32 | Word | Bits8
-      | Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask )
+      ( Scannable | Untagged_immediate | Float64 | Float32 | Word | Float16
+      | Bits8 | Bits16 | Bits32 | Bits64 | Vec128 | Vec256 | Vec512 | Mask )
   | Univar _ | Genvar _ ->
     [sort, arg]
 

@@ -366,6 +366,8 @@ module Reg = struct
 
   let reg_s i = create (Neon (Scalar S)) i
 
+  let reg_h i = create (Neon (Scalar H)) i
+
   let reg_d i = create (Neon (Scalar D)) i
 
   let reg_q i = create (Neon (Scalar Q)) i
@@ -1746,7 +1748,7 @@ module Instruction_name = struct
         (pair, [`Reg of [`GP of [< `W]]] * [`Mem of Addressing_mode.single]) t
     | STR_simd_and_fp :
         ( pair,
-          [`Reg of [`Neon of [`Scalar of [< `D | `S | `Q]]]]
+          [`Reg of [`Neon of [`Scalar of [< `D | `S | `H | `Q]]]]
           * [`Mem of Addressing_mode.single] )
         t
     | SUBS_immediate :

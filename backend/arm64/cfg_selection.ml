@@ -293,7 +293,7 @@ let is_offset_out_of_range byte_offset :
 
 let insert_move_extcall_arg (ty_arg : Cmm.exttype) src dst :
     Cfg_selectgen_target_intf.insert_move_extcall_arg_result =
-  (* On macOS, 8- and 16-bit integers passed on the stack occupy only their own
+  (* On macOS, 8- and 16-bit scalars passed on the stack occupy only their own
      size, where the AAPCS64 would round them up to 8 bytes. The store must
      therefore write only the argument's own bytes: a wider store would clobber
      the neighbouring packed arguments. *)
@@ -302,7 +302,7 @@ let insert_move_extcall_arg (ty_arg : Cmm.exttype) src dst :
   else
     match ty_arg with
     | XInt8 -> Rewritten (Op (Specific Imove8), src, dst)
-    | XInt16 -> Rewritten (Op (Specific Imove16), src, dst)
+    | XInt16 | XFloat16 -> Rewritten (Op (Specific Imove16), src, dst)
     | XInt32 -> Rewritten (Op (Specific Imove32), src, dst)
     | XInt | XInt64 | XMask | XFloat32 | XFloat | XVec128 | XDummy_int
     | XDummy_float | XFat_pointer ->

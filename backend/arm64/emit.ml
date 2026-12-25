@@ -1559,7 +1559,10 @@ let emit_instr env i =
   | Lop (Static_cast cast) -> emit_static_cast cast i
   | Lop (Move | Spill | Reload) -> move env i.arg.(0) i.res.(0)
   | Lop (Specific Imove8) -> emit_sized_move env ~str:STRB i.arg.(0) i.res.(0)
-  | Lop (Specific Imove16) -> emit_sized_move env ~str:STRH i.arg.(0) i.res.(0)
+  | Lop (Specific Imove16) ->
+    if Cmm.equal_machtype_component i.arg.(0).typ Float32
+    then emit_stack_str_simd_and_fp env (H.reg_h i.arg.(0)) i.res.(0)
+    else emit_sized_move env ~str:STRH i.arg.(0) i.res.(0)
   | Lop (Specific Imove32) -> (
     let src = i.arg.(0) and dst = i.res.(0) in
     if not (Reg.same_loc src dst)
@@ -1645,8 +1648,8 @@ let emit_instr env i =
               Misc.fatal_error
                 "Lextcall: fat-pointer offset has unknown location");
             k + 2
-          | XInt | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat | XFloat32
-          | XVec128 | XVec256 | XVec512 ->
+          | XInt | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat | XFloat16
+          | XFloat32 | XVec128 | XVec256 | XVec512 ->
             k + 1
           | XDummy_int | XDummy_float -> k)
         0 ty_args

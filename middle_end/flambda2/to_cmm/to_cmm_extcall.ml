@@ -168,9 +168,9 @@ module Unpack = struct
     | Component _ ->
       sign_extend_small_int_result ~dbg ~builtin_sign_extends kind unit_value
     | Float_bits ->
-      if size <> 4
+      if size <> 4 && size <> 2
       then
-        (* Only float32s share an SSE eightbyte. *)
+        (* Narrow floating-point scalars can share an SSE eightbyte. *)
         Misc.fatal_errorf
           "To_cmm_extcall.Unpack.component: component of size %d shares a \
            floating-point unit"
@@ -188,7 +188,7 @@ module Unpack = struct
       | Float_regs -> (
         match size with
         | 8 -> C.int64_as_float ~dbg unit_value
-        | 4 ->
+        | 2 | 4 ->
           Cop (Creinterpret_cast Float32_of_int32, [shifted unit_value], dbg)
         | _ ->
           Misc.fatal_errorf
@@ -263,9 +263,7 @@ let translate_fat_pointer_external_call env res ~free_vars apply ~callee_simple
   C.fail_if_apply_with_probe apply;
   let callee = callee_symbol_name apply callee_simple in
   let ty_args =
-    List.map C.exttype_of_kind
-      (Flambda_arity.unarize (Apply.args_arity apply)
-      |> List.map K.With_subkind.kind)
+    List.map C.exttype_of_kind (Flambda_arity.unarize (Apply.args_arity apply))
   in
   let ty_args =
     let rec fuse index ty_args starts =

@@ -37,7 +37,7 @@ val remove_vars_with_machtype :
   (Backend_var.With_provenance.t * _) list ->
   To_cmm_env.free_vars
 
-val exttype_of_kind : Flambda_kind.t -> Cmm.exttype
+val exttype_of_kind : Flambda_kind.With_subkind.t -> Cmm.exttype
 
 val machtype_of_kind : Flambda_kind.With_subkind.t -> Cmm.machtype
 

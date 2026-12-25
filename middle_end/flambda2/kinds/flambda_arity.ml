@@ -122,7 +122,8 @@ module Component_for_creation = struct
     match layout with
     | Pvalue vk -> Singleton (KS.from_lambda_value_kind vk ~machine_width)
     | Punboxed_float Unboxed_float64 -> Singleton KS.naked_float
-    | Punboxed_float Unboxed_float32 -> Singleton KS.naked_float32
+    | Punboxed_float (Unboxed_float16 | Unboxed_float32) ->
+      Singleton KS.naked_float32
     | Punboxed_or_untagged_integer Untagged_int8 -> Singleton KS.naked_int8
     | Punboxed_or_untagged_integer Untagged_int16 -> Singleton KS.naked_int16
     | Punboxed_or_untagged_integer Unboxed_int32 -> Singleton KS.naked_int32

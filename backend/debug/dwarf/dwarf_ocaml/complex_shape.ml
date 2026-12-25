@@ -226,6 +226,7 @@ let rec layout_to_types_layout (ly : Layout.t) : Types.mixed_block_element =
        [Layout.t] changes to store scannable axis info, change this too. *)
     | Scannable -> Scannable Jkind_types.Scannable_axes.max
     | Float64 -> Float64
+    | Float16 -> Float16
     | Float32 -> Float32
     | Bits8 -> Bits8
     | Bits16 -> Bits16

@@ -299,6 +299,8 @@ let reg_d reg =
   | Float32 | Vec128 | Valx2 | Vec256 | Vec512 | Mask ->
     Misc.fatal_errorf "reg_d: expected Float register, got %a" Printreg.reg reg
 
+let reg_h reg = Ast.DSL.reg_op (Ast.Reg.reg_h (reg_index reg))
+
 let reg_s reg =
   let index = reg_index reg in
   match reg.typ with

@@ -636,7 +636,11 @@ module With_subkind = struct
     and full_kind =
       { kind : kind;
         value_subkind : t;
-        nullable : Nullable.t
+        nullable : Nullable.t;
+        (* For C arities the low 16 bits of a Float32 register can denote a
+           half-width scalar. Preserve its width for struct and stack layout
+           until external call lowering. *)
+        float16 : bool
       }
 
     let rec compatible (t : t) ~(when_used_at : t) =
@@ -699,10 +703,11 @@ module With_subkind = struct
                   then false
                   else
                     List.for_all2
-                      (fun { kind = _; value_subkind = d; nullable = _ }
+                      (fun { kind = _; value_subkind = d; nullable = _; _ }
                            { kind = _;
                              value_subkind = when_used_at;
-                             nullable = _
+                             nullable = _;
+                             _
                            } -> compatible d ~when_used_at)
                       fields1 fields2)
               field_lists1 field_lists2
@@ -779,7 +784,7 @@ module With_subkind = struct
           Format.fprintf ppf "%t=boxed_@<1>\u{2115}@<1>mask%t" colour
             Flambda_colours.pop
         | Variant { consts; non_consts } ->
-          let print_field ppf { kind; value_subkind; nullable } =
+          let print_field ppf { kind; value_subkind; nullable; _ } =
             (* CR mshinwell: share code with "print", below *)
             match kind, value_subkind, nullable with
             | _, Anything, Non_nullable -> print_kind ppf kind
@@ -895,7 +900,7 @@ module With_subkind = struct
           Non_null_value_subkind.print value_subkind print kind
       | _, Nullable -> Misc.fatal_errorf "Kind %a cannot be Nullable" print kind
       ));
-    { kind; value_subkind; nullable }
+    { kind; value_subkind; nullable; float16 = false }
 
   let anything kind =
     match kind with
@@ -918,6 +923,10 @@ module With_subkind = struct
   let naked_immediate = anything naked_immediate
 
   let naked_float32 = anything naked_float32
+
+  let external_float16 = { naked_float32 with float16 = true }
+
+  let is_external_float16 (t : t) = t.float16
 
   let naked_float = anything naked_float
 
@@ -1144,6 +1153,7 @@ module With_subkind = struct
       | Parrayval Pgcignorableaddrarray -> Value_array
       | Parrayval Pgenarray -> Generic_array
       | Parrayval (Punboxedfloatarray Unboxed_float64) -> Float_array
+      | Parrayval (Punboxedfloatarray Unboxed_float16) -> Untagged_int16_array
       | Parrayval (Punboxedfloatarray Unboxed_float32) -> Unboxed_float32_array
       | Parrayval (Punboxedoruntaggedintarray Untagged_int) ->
         Untagged_int_array
@@ -1179,7 +1189,7 @@ module With_subkind = struct
     match layout with
     | Pvalue vk -> from_lambda_value_kind vk ~machine_width
     | Punboxed_float Unboxed_float64 -> naked_float
-    | Punboxed_float Unboxed_float32 -> naked_float32
+    | Punboxed_float (Unboxed_float16 | Unboxed_float32) -> naked_float32
     | Punboxed_or_untagged_integer Untagged_int8 -> naked_int8
     | Punboxed_or_untagged_integer Untagged_int16 -> naked_int16
     | Punboxed_or_untagged_integer Unboxed_int32 -> naked_int32
@@ -1200,48 +1210,64 @@ module With_subkind = struct
   include Container_types.Make (struct
     type nonrec t = t
 
-    let print ppf ({ kind; value_subkind; nullable } : t) =
-      match kind, value_subkind, nullable with
-      | _, Anything, Non_nullable -> print ppf kind
-      | Value, Anything, nullable ->
-        Format.fprintf ppf "%a%a" print kind Nullable.print nullable
-      | Value, value_subkind, nullable ->
-        Format.fprintf ppf "@[%a%a%a@]" print kind Nullable.print nullable
-          Non_null_value_subkind.print value_subkind
-      | ( (Naked_number _ | Region | Rec_info),
-          ( Boxed_float | Boxed_float32 | Boxed_int32 | Boxed_int64
-          | Boxed_nativeint | Boxed_vec128 | Boxed_vec256 | Boxed_vec512
-          | Boxed_mask | Tagged_immediate | Variant _ | Float_block _
-          | Float_array | Immediate_array | Value_array | Generic_array
-          | Unboxed_float32_array | Untagged_int_array | Untagged_int8_array
-          | Untagged_int16_array | Unboxed_int32_array | Unboxed_int64_array
-          | Unboxed_nativeint_array | Unboxed_vec128_array
-          | Unboxed_vec256_array | Unboxed_vec512_array | Unboxed_mask_array
-          | Unboxed_product_array ),
-          Non_nullable )
-      | (Naked_number _ | Region | Rec_info), _, Nullable ->
-        assert false
+    let print ppf ({ kind; value_subkind; nullable; float16 } : t) =
+      if float16
+      then Format.pp_print_string ppf "float16"
+      else
+        match kind, value_subkind, nullable with
+        | _, Anything, Non_nullable -> print ppf kind
+        | Value, Anything, nullable ->
+          Format.fprintf ppf "%a%a" print kind Nullable.print nullable
+        | Value, value_subkind, nullable ->
+          Format.fprintf ppf "@[%a%a%a@]" print kind Nullable.print nullable
+            Non_null_value_subkind.print value_subkind
+        | ( (Naked_number _ | Region | Rec_info),
+            ( Boxed_float | Boxed_float32 | Boxed_int32 | Boxed_int64
+            | Boxed_nativeint | Boxed_vec128 | Boxed_vec256 | Boxed_vec512
+            | Boxed_mask | Tagged_immediate | Variant _ | Float_block _
+            | Float_array | Immediate_array | Value_array | Generic_array
+            | Unboxed_float32_array | Untagged_int_array | Untagged_int8_array
+            | Untagged_int16_array | Unboxed_int32_array | Unboxed_int64_array
+            | Unboxed_nativeint_array | Unboxed_vec128_array
+            | Unboxed_vec256_array | Unboxed_vec512_array | Unboxed_mask_array
+            | Unboxed_product_array ),
+            Non_nullable )
+        | (Naked_number _ | Region | Rec_info), _, Nullable ->
+          assert false
     (* see [create] *)
 
     let compare
-        ({ kind = kind1; value_subkind = value_subkind1; nullable = nullable1 } :
+        ({ kind = kind1;
+           value_subkind = value_subkind1;
+           nullable = nullable1;
+           float16 = f1
+         } :
           t)
-        ({ kind = kind2; value_subkind = value_subkind2; nullable = nullable2 } :
+        ({ kind = kind2;
+           value_subkind = value_subkind2;
+           nullable = nullable2;
+           float16 = f2
+         } :
           t) =
       let c = compare kind1 kind2 in
       if c <> 0
       then c
       else
         let c = Non_null_value_subkind.compare value_subkind1 value_subkind2 in
-        if c <> 0 then c else Nullable.compare nullable1 nullable2
+        if c <> 0
+        then c
+        else
+          let c = Nullable.compare nullable1 nullable2 in
+          if c <> 0 then c else Bool.compare f1 f2
 
     let equal t1 t2 = compare t1 t2 = 0
 
-    let hash ({ kind; value_subkind; nullable } : t) =
+    let hash ({ kind; value_subkind; nullable; float16 } : t) =
       Hashtbl.hash
         ( hash kind,
           Non_null_value_subkind.hash value_subkind,
-          Nullable.hash nullable )
+          Nullable.hash nullable,
+          float16 )
   end)
 
   let has_useful_subkind_info (t : t) =
@@ -1259,12 +1285,13 @@ module With_subkind = struct
       | Unboxed_vec128_array | Unboxed_vec256_array | Unboxed_vec512_array
       | Unboxed_mask_array | Unboxed_product_array ->
         true)
-    | Naked_number _ | Rec_info | Region -> false
+    | Naked_number _ | Rec_info | Region -> t.float16
 
   let erase_subkind (t : t) : t =
     match t.kind with
     | Value -> { t with value_subkind = Anything; nullable = Nullable }
-    | Naked_number _ | Rec_info | Region -> t
+    | Naked_number _ | Rec_info | Region ->
+      if t.float16 then naked_float32 else t
 
   let equal_ignoring_subkind t1 t2 = equal (erase_subkind t1) (erase_subkind t2)
 

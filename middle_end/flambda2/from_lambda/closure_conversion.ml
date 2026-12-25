@@ -543,7 +543,7 @@ let rec unarize_const_sort_for_extern_repr (sort : Jkind.Sort.Const.t) =
           arg_transformer = None;
           return_transformer = None
         } ]
-    | Float32 ->
+    | Float16 | Float32 ->
       [ { kind = K.naked_float32;
           arg_transformer = None;
           return_transformer = None
@@ -707,6 +707,9 @@ let rec arity_component_of_const_sort_for_extern_repr
     (sort : Jkind.Sort.Const.t) :
     [`Complex] Flambda_arity.Component_for_creation.t =
   match sort with
+  | Base Float16 ->
+    Flambda_arity.Component_for_creation.Singleton
+      K.With_subkind.external_float16
   | Base _ -> (
     match unarize_const_sort_for_extern_repr sort with
     | [] ->
@@ -739,9 +742,20 @@ let arity_components_of_extern_repr ~machine_width alloc_mode
     (extern_repr : Lambda.extern_repr) :
     [`Complex] Flambda_arity.Component_for_creation.t list =
   match extern_repr with
-  | Same_as_ocaml_repr ((Product _ | Base Void | Addressable _) as sort) ->
+  | Same_as_ocaml_repr
+      ((Product _ | Base (Void | Float16) | Addressable _) as sort) ->
     [arity_component_of_const_sort_for_extern_repr sort]
-  | Unpacked_product _ | Raw_pointer ->
+  | Unpacked_product sort ->
+    let rec flatten (sort : Jkind.Sort.Const.t) =
+      match sort with
+      | Base Void -> []
+      | Base _ | Genvar _ | Univar _ ->
+        [arity_component_of_const_sort_for_extern_repr sort]
+      | Product sorts -> List.concat_map flatten sorts
+      | Addressable sort -> flatten sort
+    in
+    flatten sort
+  | Raw_pointer ->
     List.map
       (fun { kind; _ } ->
         Flambda_arity.Component_for_creation.Singleton

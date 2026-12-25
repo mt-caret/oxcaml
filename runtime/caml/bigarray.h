@@ -153,6 +153,8 @@ CAMLextern uintnat caml_ba_num_elts(struct caml_ba_array * b);
 
 #ifdef CAML_INTERNALS
 
+CAMLextern double caml_double_of_float16(intnat);
+CAMLextern intnat caml_float16_of_double(double);
 CAMLextern const int caml_ba_element_size[];
 CAMLextern void caml_ba_finalize(value v);
 CAMLextern int caml_ba_compare(value v1, value v2);

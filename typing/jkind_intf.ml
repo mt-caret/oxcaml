@@ -43,6 +43,7 @@ module type Sort = sig
             must never be visible to the GC *)
     | Float64  (** Unboxed 64-bit floats *)
     | Float32  (** Unboxed 32-bit floats *)
+    | Float16  (** Unboxed 16-bit floats *)
     | Word  (** Unboxed native-size integers *)
     | Bits8  (** Unboxed 8-bit integers *)
     | Bits16  (** Unboxed 16-bit integers *)
@@ -145,6 +146,8 @@ module type Sort = sig
     val float64 : t
 
     val float32 : t
+
+    val float16 : t
 
     val word : t
 
@@ -264,6 +267,8 @@ module type Sort = sig
   val float64 : t
 
   val float32 : t
+
+  val float16 : t
 
   val word : t
 

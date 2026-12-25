@@ -29,6 +29,8 @@ simd/disabled/disabled256.ml
 simd/disabled/disabled256_call.ml
 simd/preemption256.ml
 small_numbers/float32_u_lib.ml
+small_numbers/lower_precision.ml
+small_numbers/lower_precision_simd.ml
 backend/zero_alloc_checker/fail27.ml
 backend/zero_alloc_checker/test_arch_specific_witness.ml
 intrinsics/select_float.ml

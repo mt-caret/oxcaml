@@ -267,7 +267,8 @@ let oper_arg_types : Cmm.operation -> expected_arg_types = function
          (fun (ty_arg : Cmm.exttype) ->
            match ty_arg with
            | XInt -> [Exactly Cmm.typ_val]
-           | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat32 | XFloat
+           | XInt8 | XInt16 | XInt32 | XInt64 | XMask | XFloat16
+           | XFloat32 | XFloat
            | XVec128 | XVec256 | XVec512 ->
              [Exactly (Cmm.machtype_of_exttype ty_arg)]
            | XDummy_int | XDummy_float -> [Exactly Cmm.typ_void]

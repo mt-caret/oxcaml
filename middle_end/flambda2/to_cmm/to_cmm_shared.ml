@@ -48,22 +48,25 @@ let remove_vars_with_machtype free_vars vars =
       remove_var_with_provenance free_vars cmm_var)
     free_vars vars
 
-let exttype_of_kind (k : Flambda_kind.t) : Cmm.exttype =
-  match k with
-  | Value -> XInt
-  | Naked_number Naked_float -> XFloat
-  | Naked_number Naked_float32 -> XFloat32
-  | Naked_number Naked_int64 -> XInt64
-  | Naked_number Naked_int32 -> XInt32
-  | Naked_number Naked_int16 -> XInt16
-  | Naked_number Naked_int8 -> XInt8
-  | Naked_number (Naked_immediate | Naked_nativeint) -> XInt64
-  | Naked_number Naked_vec128 -> XVec128
-  | Naked_number Naked_vec256 -> XVec256
-  | Naked_number Naked_vec512 -> XVec512
-  | Naked_number Naked_mask -> XMask
-  | Region -> Misc.fatal_error "[Region] kind not expected here"
-  | Rec_info -> Misc.fatal_error "[Rec_info] kind not expected here"
+let exttype_of_kind (k : Flambda_kind.With_subkind.t) : Cmm.exttype =
+  if Flambda_kind.With_subkind.is_external_float16 k
+  then XFloat16
+  else
+    match Flambda_kind.With_subkind.kind k with
+    | Value -> XInt
+    | Naked_number Naked_float -> XFloat
+    | Naked_number Naked_float32 -> XFloat32
+    | Naked_number Naked_int64 -> XInt64
+    | Naked_number Naked_int32 -> XInt32
+    | Naked_number Naked_int16 -> XInt16
+    | Naked_number Naked_int8 -> XInt8
+    | Naked_number (Naked_immediate | Naked_nativeint) -> XInt64
+    | Naked_number Naked_vec128 -> XVec128
+    | Naked_number Naked_vec256 -> XVec256
+    | Naked_number Naked_vec512 -> XVec512
+    | Naked_number Naked_mask -> XMask
+    | Region -> Misc.fatal_error "[Region] kind not expected here"
+    | Rec_info -> Misc.fatal_error "[Rec_info] kind not expected here"
 
 let machtype_of_kind (kind : Flambda_kind.With_subkind.t) =
   match Flambda_kind.With_subkind.kind kind with

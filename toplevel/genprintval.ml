@@ -341,7 +341,8 @@ module Make(O : OBJ)(EVP : EVALPATH with type valu = O.t) = struct
       | Base Scannable -> Print_as_value
       | Base Void -> Print_as "<void>"
       | Base
-          ( Float64 | Float32 | Bits8 | Bits16 | Bits32 | Bits64 | Vec128
+          ( Float64 | Float32 | Float16 | Bits8 | Bits16 | Bits32
+          | Bits64 | Vec128
           | Vec256 | Vec512 | Mask | Word | Untagged_immediate ) ->
         Print_as "<abstr>"
       | Product _ -> Print_as "<unboxed product>"

@@ -74,7 +74,9 @@ let of_lambda array_kind =
   | Punboxedfloatarray Unboxed_float32 -> Naked_float32s
   | Punboxedoruntaggedintarray Untagged_int -> Naked_ints
   | Punboxedoruntaggedintarray Untagged_int8 -> Naked_int8s
-  | Punboxedoruntaggedintarray Untagged_int16 -> Naked_int16s
+  | Punboxedfloatarray Unboxed_float16
+  | Punboxedoruntaggedintarray Untagged_int16 ->
+    Naked_int16s
   | Punboxedoruntaggedintarray Unboxed_int32 -> Naked_int32s
   | Punboxedoruntaggedintarray Unboxed_int64 -> Naked_int64s
   | Punboxedoruntaggedintarray Unboxed_nativeint -> Naked_nativeints

@@ -64,6 +64,7 @@ let exttype ppf = function
   | XInt64 -> fprintf ppf "int64"
   | XMask -> fprintf ppf "mask"
   | XFloat -> fprintf ppf "float"
+  | XFloat16 -> fprintf ppf "float16"
   | XFloat32 -> fprintf ppf "float32"
   | XVec128 -> fprintf ppf "vec128"
   | XVec256 -> fprintf ppf "vec256"

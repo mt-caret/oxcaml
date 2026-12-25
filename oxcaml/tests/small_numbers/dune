@@ -262,3 +262,32 @@
    (diff empty.expected float32_builtin_internal.out)
    (diff empty.expected float32_lib_internal.out)
    (diff empty.expected float32_u_lib_internal.out))))
+
+(executable
+ (name lower_precision)
+ (modules lower_precision)
+ (modes byte exe)
+ (libraries stdlib_stable))
+
+(rule
+ (enabled_if (= %{context_name} "main"))
+ (alias runtest)
+ (action
+  (progn
+   (run ./lower_precision.exe)
+   (run %{bin:ocamlrun} ./lower_precision.bc))))
+
+(test
+ (name lower_precision_simd)
+ (modules lower_precision_simd)
+ (enabled_if (= %{context_name} "main"))
+ (modes native)
+ (libraries stdlib_stable))
+
+(test
+ (name lower_precision_abi)
+ (modules lower_precision_abi)
+ (enabled_if (= %{context_name} "main"))
+ (modes native)
+ (libraries stdlib_stable)
+ (foreign_archives stubs))

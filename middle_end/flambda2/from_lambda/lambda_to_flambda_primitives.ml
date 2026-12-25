@@ -172,7 +172,9 @@ let convert_array_kind dbg (kind : L.array_kind) : converted_array_kind =
   | Punboxedfloatarray Unboxed_float32 -> Array_kind Naked_float32s
   | Punboxedoruntaggedintarray Untagged_int -> Array_kind Naked_ints
   | Punboxedoruntaggedintarray Untagged_int8 -> Array_kind Naked_int8s
-  | Punboxedoruntaggedintarray Untagged_int16 -> Array_kind Naked_int16s
+  | Punboxedfloatarray Unboxed_float16
+  | Punboxedoruntaggedintarray Untagged_int16 ->
+    Array_kind Naked_int16s
   | Punboxedoruntaggedintarray Unboxed_int32 -> Array_kind Naked_int32s
   | Punboxedoruntaggedintarray Unboxed_int64 -> Array_kind Naked_int64s
   | Punboxedoruntaggedintarray Unboxed_nativeint -> Array_kind Naked_nativeints
@@ -195,7 +197,8 @@ let convert_array_kind dbg (kind : L.array_kind) : converted_array_kind =
         P.Array_kind.t =
       match kind with
       | Pint_ignorable -> Gc_ignorable_values
-      | Punboxedfloat_ignorable Unboxed_float32 -> Naked_float32s
+      | Punboxedfloat_ignorable (Unboxed_float16 | Unboxed_float32) ->
+        Naked_float32s
       | Punboxedfloat_ignorable Unboxed_float64 -> Naked_floats
       | Punboxedvector_ignorable Unboxed_vec128 -> Naked_vec128s
       | Punboxedvector_ignorable (Unboxed_vec256 | Unboxed_vec512) ->
@@ -268,6 +271,7 @@ let convert_array_ref_kind dbg (kind : L.array_ref_kind) :
     Array_ref_kind (No_float_array_opt Naked_ints)
   | Punboxedoruntaggedintarray_ref Untagged_int8 ->
     Array_ref_kind (No_float_array_opt Naked_int8s)
+  | Punboxedfloatarray_ref Unboxed_float16
   | Punboxedoruntaggedintarray_ref Untagged_int16 ->
     Array_ref_kind (No_float_array_opt Naked_int16s)
   | Punboxedoruntaggedintarray_ref Unboxed_int32 ->
@@ -299,7 +303,8 @@ let convert_array_ref_kind dbg (kind : L.array_ref_kind) :
         Array_ref_kind.no_float_array_opt =
       match kind with
       | Pint_ignorable -> Gc_ignorable_values
-      | Punboxedfloat_ignorable Unboxed_float32 -> Naked_float32s
+      | Punboxedfloat_ignorable (Unboxed_float16 | Unboxed_float32) ->
+        Naked_float32s
       | Punboxedfloat_ignorable Unboxed_float64 -> Naked_floats
       | Punboxedvector_ignorable Unboxed_vec128 -> Naked_vec128s
       | Punboxedvector_ignorable (Unboxed_vec256 | Unboxed_vec512) ->
@@ -443,6 +448,7 @@ let convert_array_set_kind dbg (kind : L.array_set_kind) :
     Array_set_kind (No_float_array_opt Naked_ints)
   | Punboxedoruntaggedintarray_set Untagged_int8 ->
     Array_set_kind (No_float_array_opt Naked_int8s)
+  | Punboxedfloatarray_set Unboxed_float16
   | Punboxedoruntaggedintarray_set Untagged_int16 ->
     Array_set_kind (No_float_array_opt Naked_int16s)
   | Punboxedoruntaggedintarray_set Unboxed_int32 ->
@@ -475,7 +481,8 @@ let convert_array_set_kind dbg (kind : L.array_set_kind) :
         Array_set_kind.no_float_array_opt =
       match kind with
       | Pint_ignorable -> Gc_ignorable_values
-      | Punboxedfloat_ignorable Unboxed_float32 -> Naked_float32s
+      | Punboxedfloat_ignorable (Unboxed_float16 | Unboxed_float32) ->
+        Naked_float32s
       | Punboxedfloat_ignorable Unboxed_float64 -> Naked_floats
       | Punboxedvector_ignorable Unboxed_vec128 -> Naked_vec128s
       | Punboxedvector_ignorable (Unboxed_vec256 | Unboxed_vec512) ->
@@ -586,6 +593,7 @@ let convert_array_kind_to_duplicate_array_kind dbg (kind : L.array_kind) :
     Duplicate_array_kind (Naked_ints { length = None })
   | Punboxedoruntaggedintarray Untagged_int8 ->
     Duplicate_array_kind (Naked_int8s { length = None })
+  | Punboxedfloatarray Unboxed_float16
   | Punboxedoruntaggedintarray Untagged_int16 ->
     Duplicate_array_kind (Naked_int16s { length = None })
   | Punboxedoruntaggedintarray Unboxed_int32 ->
@@ -1551,12 +1559,36 @@ let array_set_unsafe ~machine_width dbg ~array ~index array_kind array_set_kind
     ~new_values
   |> H.maybe_create_unboxed_product
 
+(* Dense 16-bit float arrays use the packed int16 representation. These casts
+   only move bits between the FP register and an array element. *)
+let float16_to_array_element x =
+  H.Prim
+    (Unary
+       ( Num_conv { src = Naked_int32; dst = Naked_int16 },
+         Prim
+           (Unary (Reinterpret_32_bit_word Unboxed_float32_as_unboxed_int32, x))
+       ))
+
+let float16_of_array_element x =
+  H.Unary
+    ( Reinterpret_32_bit_word Unboxed_int32_as_unboxed_float32,
+      Prim (Unary (Num_conv { src = Naked_int16; dst = Naked_int32 }, Prim x))
+    )
+
+let array_store_values (kind : L.array_set_kind) values =
+  if Stdlib.( = ) kind (L.Punboxedfloatarray_set Unboxed_float16)
+  then List.map float16_to_array_element values
+  else values
+
 let[@inline always] match_on_array_ref_kind dbg ~array array_ref_kind f :
     H.expr_primitive =
   match convert_array_ref_kind dbg array_ref_kind with
-  | Array_ref_kind array_ref_kind ->
-    let array_kind = convert_array_ref_kind_to_array_kind array_ref_kind in
-    f array_kind array_ref_kind
+  | Array_ref_kind converted ->
+    let array_kind = convert_array_ref_kind_to_array_kind converted in
+    let load = f array_kind converted in
+    if Stdlib.( = ) array_ref_kind (L.Punboxedfloatarray_ref Unboxed_float16)
+    then float16_of_array_element load
+    else load
   | Float_array_opt_dynamic_ref mode ->
     (* CR keryan: we should push the ITE as low as possible to avoid duplicating
        too much *)
@@ -2241,6 +2273,8 @@ let convert_lprim ~(machine_width : Target_system.Machine_width.t) ~big_endian
         | Punboxedmaskarray | Pgcscannableproductarray _
         | Pgcignorableproductarray _ ->
           args
+        | Punboxedfloatarray Unboxed_float16 ->
+          List.map float16_to_array_element args
         | Pfloatarray -> List.map unbox_float args
         | Punspecializedarray ->
           Misc.fatal_error
@@ -2958,11 +2992,13 @@ let convert_lprim ~(machine_width : Target_system.Machine_width.t) ~big_endian
               ~index:(convert_index_to_tagged_int ~index ~index_kind)
               ~current_alloc_region ~current_region)) ]
   | Parraysetu (array_set_kind, index_kind), [[array]; [index]; new_values] ->
+    let new_values = array_store_values array_set_kind new_values in
     [ match_on_array_set_kind dbg ~array array_set_kind
         (array_set_unsafe ~machine_width dbg ~array
            ~index:(convert_index_to_tagged_int ~index ~index_kind)
            ~new_values) ]
   | Parraysets (array_set_kind, index_kind), [[array]; [index]; new_values] ->
+    let new_values = array_store_values array_set_kind new_values in
     let array_length_kind =
       convert_array_set_kind_for_length dbg array_set_kind
     in

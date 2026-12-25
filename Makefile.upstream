@@ -1142,6 +1142,7 @@ runtime_COMMON_C_SOURCES = \
   simd \
   cpu \
   float32 \
+  float16 \
   skiplist \
   startup_aux \
   str \

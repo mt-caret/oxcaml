@@ -565,9 +565,11 @@ module Jkind0 : sig
 
       (** The jkind of unboxed 32-bit floats with no mode crossing. *)
       val float32 : t
+      val float16 : t
 
       (** The jkind of unboxed 32-bit floats with mode crossing. *)
       val kind_of_unboxed_float32 : t
+      val kind_of_unboxed_float16 : t
 
       (** The jkind of unboxed native-sized integers with no mode crossing. *)
       val word : t

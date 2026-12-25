@@ -6,6 +6,8 @@
 #include <float.h>
 #include <math.h>
 #include <string.h>
+#include <stdlib.h>
+#include <stdint.h>
 
 value float32_is_boxed_float32(value f) {
     return Val_bool(strcmp(Custom_ops_val(f)->identifier, "_f32") == 0);
@@ -344,3 +346,32 @@ value float32_iround_current_boxed(value f)
 {
     return caml_copy_int64(llrintf(Float32_val(f)));
 }
+
+/* The last two arguments of each call are passed on the stack. Return a
+   signalling NaN verbatim so that an accidental conversion is observable. */
+#define CHECK_16(T, name, base)                                      \
+  value has_##name(value unit) { return Val_true; }                  \
+  T name(T a, T b, T c, T d, T e, T f, T g, T h, T i, T j)          \
+  {                                                                  \
+    T args[] = {a, b, c, d, e, f, g, h, i, j};                       \
+    for (int n = 0; n < 10; n++) {                                   \
+      uint16_t bits;                                                 \
+      memcpy(&bits, &args[n], 2);                                    \
+      if (bits != (base) + n) return a;                              \
+    }                                                                \
+    return j;                                                        \
+  }
+
+#ifdef __FLT16_MANT_DIG__
+CHECK_16(_Float16, check_float16, 0xfc01)
+#else
+value has_check_float16(value unit) { return Val_false; }
+void check_float16(void) { abort(); }
+#endif
+
+#ifdef __BFLT16_MANT_DIG__
+CHECK_16(__bf16, check_bfloat16, 0xff81)
+#else
+value has_check_bfloat16(value unit) { return Val_false; }
+void check_bfloat16(void) { abort(); }
+#endif
