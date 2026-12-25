@@ -93,7 +93,7 @@ let () =
       assert (B.to_bits (B.Array.get b i) = 0xfff1)
     done
   done;
-  if Sys.backend_type = Native then (
+  if Sys.backend_type = Sys.Native then (
     (* Four values per word, rounded up. *)
     let a = H.Array.make 17 (H.of_bits 0) in
     assert (Obj.size (Obj.repr a) = 5))

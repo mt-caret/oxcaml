@@ -275,7 +275,7 @@
  (action
   (progn
    (run ./lower_precision.exe)
-   (run %{bin:ocamlrun} ./lower_precision.bc))))
+   (run %{bin:ocamlrun} %{dep:lower_precision.bc}))))
 
 (test
  (name lower_precision_simd)
