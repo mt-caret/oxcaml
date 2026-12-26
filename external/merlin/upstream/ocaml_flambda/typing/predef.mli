@@ -67,6 +67,7 @@ type abstract_non_value_type_constr = [
   | `Int32x4
   | `Int64x2
   | `Float16x8
+  | `Bfloat16x8
   | `Float32x4
   | `Float64x2
   | `Int8x32
@@ -74,6 +75,7 @@ type abstract_non_value_type_constr = [
   | `Int32x8
   | `Int64x4
   | `Float16x16
+  | `Bfloat16x16
   | `Float32x8
   | `Float64x4
   | `Int8x64
@@ -81,6 +83,7 @@ type abstract_non_value_type_constr = [
   | `Int32x16
   | `Int64x8
   | `Float16x32
+  | `Bfloat16x32
   | `Float32x16
   | `Float64x8
   | `Mask
@@ -162,6 +165,7 @@ val type_int16x8: type_expr
 val type_int32x4: type_expr
 val type_int64x2: type_expr
 val type_float16x8: type_expr
+val type_bfloat16x8: type_expr
 val type_float32x4: type_expr
 val type_float64x2: type_expr
 val type_unboxed_int8x16: type_expr
@@ -169,6 +173,7 @@ val type_unboxed_int16x8: type_expr
 val type_unboxed_int32x4: type_expr
 val type_unboxed_int64x2: type_expr
 val type_unboxed_float16x8: type_expr
+val type_unboxed_bfloat16x8: type_expr
 val type_unboxed_float32x4: type_expr
 val type_unboxed_float64x2: type_expr
 
@@ -177,6 +182,7 @@ val type_int16x16: type_expr
 val type_int32x8: type_expr
 val type_int64x4: type_expr
 val type_float16x16: type_expr
+val type_bfloat16x16: type_expr
 val type_float32x8: type_expr
 val type_float64x4: type_expr
 val type_unboxed_int8x32: type_expr
@@ -184,6 +190,7 @@ val type_unboxed_int16x16: type_expr
 val type_unboxed_int32x8: type_expr
 val type_unboxed_int64x4: type_expr
 val type_unboxed_float16x16: type_expr
+val type_unboxed_bfloat16x16: type_expr
 val type_unboxed_float32x8: type_expr
 val type_unboxed_float64x4: type_expr
 
@@ -192,6 +199,7 @@ val type_int16x32: type_expr
 val type_int32x16: type_expr
 val type_int64x8: type_expr
 val type_float16x32: type_expr
+val type_bfloat16x32: type_expr
 val type_float32x16: type_expr
 val type_float64x8: type_expr
 val type_mask: type_expr
@@ -200,6 +208,7 @@ val type_unboxed_int16x32: type_expr
 val type_unboxed_int32x16: type_expr
 val type_unboxed_int64x8: type_expr
 val type_unboxed_float16x32: type_expr
+val type_unboxed_bfloat16x32: type_expr
 val type_unboxed_float32x16: type_expr
 val type_unboxed_float64x8: type_expr
 val type_unboxed_mask: type_expr
@@ -266,6 +275,7 @@ val path_int16x8: Path.t
 val path_int32x4: Path.t
 val path_int64x2: Path.t
 val path_float16x8: Path.t
+val path_bfloat16x8: Path.t
 val path_float32x4: Path.t
 val path_float64x2: Path.t
 val path_unboxed_int8x16: Path.t
@@ -273,6 +283,7 @@ val path_unboxed_int16x8: Path.t
 val path_unboxed_int32x4: Path.t
 val path_unboxed_int64x2: Path.t
 val path_unboxed_float16x8: Path.t
+val path_unboxed_bfloat16x8: Path.t
 val path_unboxed_float32x4: Path.t
 val path_unboxed_float64x2: Path.t
 
@@ -281,6 +292,7 @@ val path_int16x16: Path.t
 val path_int32x8: Path.t
 val path_int64x4: Path.t
 val path_float16x16: Path.t
+val path_bfloat16x16: Path.t
 val path_float32x8: Path.t
 val path_float64x4: Path.t
 val path_unboxed_int8x32: Path.t
@@ -288,6 +300,7 @@ val path_unboxed_int16x16: Path.t
 val path_unboxed_int32x8: Path.t
 val path_unboxed_int64x4: Path.t
 val path_unboxed_float16x16: Path.t
+val path_unboxed_bfloat16x16: Path.t
 val path_unboxed_float32x8: Path.t
 val path_unboxed_float64x4: Path.t
 
@@ -296,6 +309,7 @@ val path_int16x32: Path.t
 val path_int32x16: Path.t
 val path_int64x8: Path.t
 val path_float16x32: Path.t
+val path_bfloat16x32: Path.t
 val path_float32x16: Path.t
 val path_float64x8: Path.t
 val path_mask: Path.t
@@ -304,6 +318,7 @@ val path_unboxed_int16x32: Path.t
 val path_unboxed_int32x16: Path.t
 val path_unboxed_int64x8: Path.t
 val path_unboxed_float16x32: Path.t
+val path_unboxed_bfloat16x32: Path.t
 val path_unboxed_float32x16: Path.t
 val path_unboxed_float64x8: Path.t
 val path_unboxed_mask: Path.t
