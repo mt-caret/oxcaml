@@ -40,4 +40,10 @@ module Array : sig
   val get : t array -> int -> t
   val set : t array -> int -> t -> unit
   val make : int -> t -> t array
+
+  val blit_to_float32 :
+    src:t array -> src_pos:int -> dst:float32_u array -> dst_pos:int ->
+    len:int -> unit
+  (** Widen [len] values. All offsets and lengths count elements.
+      Invalid ranges raise [Invalid_argument] before writing any elements. *)
 end

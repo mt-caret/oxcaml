@@ -40,6 +40,11 @@ val loc_results_return : Cmm.machtype -> Reg.t array
 (* Whether float/float32 arithmetic allows three operands. *)
 val has_three_operand_float_ops : unit -> bool
 
+(* Whether we can lower scalar binary16 conversions to F16C. *)
+val has_f16c : unit -> bool
+
+val has_avx2 : unit -> bool
+
 (* For argument number [n] split across multiple registers, the target-specific
    implementation of [loc_external_arguments] must return [regs] such that
    [regs.(n).(0)] is to hold the part of the value at the lowest address.

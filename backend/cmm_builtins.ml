@@ -320,8 +320,73 @@ let pack_int8s i0 i1 i2 i3 i4 i5 i6 i7 =
          (logor (shift_left i3 24) (shift_left i2 16))
          (logor (shift_left i1 8) i0)))
 
+let simd_builtin ~dbg func ty ty_args args =
+  Cop
+    ( Cextcall
+        { func;
+          ty;
+          ty_args;
+          alloc = false;
+          returns = true;
+          builtin = true;
+          effects = No_effects;
+          coeffects = No_coeffects
+        },
+      args,
+      dbg )
+
+(* F16C operates on packed registers, even for scalar conversions. MOVD clears
+   the unused lanes, so they cannot raise FP exceptions. Keep the actual
+   conversion vector-typed, including when spilling to the stack. *)
+let float16_conversion ~dbg ~widen arg =
+  let bits =
+    if widen then arg else Cop (Creinterpret_cast Int32_of_float32, [arg], dbg)
+  in
+  let vector = Cop (Cstatic_cast (V128_of_scalar Int32x4), [bits], dbg) in
+  let converted =
+    if widen
+    then
+      simd_builtin ~dbg "caml_f16c_cvt_float16x8_float32x4" typ_vec128 [XVec128]
+        [vector]
+    else
+      simd_builtin ~dbg "caml_f16c_cvt_float32x4_float16x8" typ_vec128
+        [XInt; XVec128]
+        [Cconst_int (0, dbg); vector]
+  in
+  let lane = if widen then Float32x4 else Int32x4 in
+  Cop (Cstatic_cast (Scalar_of_v128 lane), [converted], dbg)
+
 let transl_vec_builtin name args dbg _typ_res =
   match name with
+  | "caml_float16x8_to_float32x8" when Proc.has_f16c () ->
+    Some
+      (simd_builtin ~dbg "caml_f16c_cvt_float16x8_float32x8" typ_vec256
+         [XVec128] args)
+  | "caml_float16x8_of_float32x8" when Proc.has_f16c () ->
+    Some
+      (simd_builtin ~dbg "caml_f16c_cvt_float32x8_float16x8" typ_vec128
+         [XInt; XVec256]
+         [Cconst_int (0, dbg); one_arg name args])
+  | ("caml_bfloat16x8_to_float32x4_low" | "caml_bfloat16x8_to_float32x4_high")
+    when not !Clflags.llvm_backend ->
+    (* A BF16 encoding is exactly the high half of a binary32 word. *)
+    let interleave =
+      if String.equal name "caml_bfloat16x8_to_float32x4_low"
+      then "caml_simd_vec128_interleave_low_16"
+      else "caml_simd_vec128_interleave_high_16"
+    in
+    let zero = vec128 ~dbg { word0 = 0L; word1 = 0L } in
+    Some
+      (simd_builtin ~dbg interleave typ_vec128 [XVec128; XVec128]
+         [zero; one_arg name args])
+  | "caml_bfloat16x8_to_float32x8" when Proc.has_avx2 () ->
+    let words =
+      simd_builtin ~dbg "caml_avx2_cvtzx_int16x8_int32x8" typ_vec256 [XVec128]
+        args
+    in
+    Some
+      (simd_builtin ~dbg "caml_avx2_int32x8_slli" typ_vec256 [XInt; XVec256]
+         [Cconst_int (16, dbg); words])
   (* Vector casts (no-ops) *)
   | "caml_vec128_cast" ->
     let op = Creinterpret_cast (V128_of_vec Vec128) in
@@ -874,6 +939,10 @@ let transl_builtin name args dbg typ_res =
     Some (Cop (Cstatic_cast (Int64_of_float Float64), args, dbg))
   | "caml_int64_to_float_unboxed" ->
     Some (Cop (Cstatic_cast (Float_of_int64 Float64), args, dbg))
+  | "caml_float32_of_float16_bits" when Proc.has_f16c () ->
+    Some (float16_conversion ~dbg ~widen:true (one_arg name args))
+  | "caml_float16_bits_of_float32" when Proc.has_f16c () ->
+    Some (float16_conversion ~dbg ~widen:false (one_arg name args))
   | "caml_float32_of_bits" ->
     Some (Cop (Creinterpret_cast Float32_of_int32, args, dbg))
   | "caml_float32_to_bits" ->
@@ -1251,6 +1320,13 @@ let transl_builtin name args dbg typ_res =
   | _ -> transl_vec_builtin name args dbg typ_res
 
 let builtin_even_if_not_annotated = function
+  (* These externals have portable runtime implementations on targets without
+     the corresponding instruction set. *)
+  | "caml_float32_of_float16_bits" | "caml_float16_bits_of_float32"
+  | "caml_float16x8_to_float32x8" | "caml_float16x8_of_float32x8"
+  | "caml_bfloat16x8_to_float32x4_low" | "caml_bfloat16x8_to_float32x4_high"
+  | "caml_bfloat16x8_to_float32x8" ->
+    true
   | "caml_int64_bits_of_float_unboxed" | "caml_int64_float_of_bits_unboxed" ->
     true
   | _ -> false

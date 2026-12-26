@@ -291,3 +291,24 @@
  (modes native)
  (libraries stdlib_stable)
  (foreign_archives stubs))
+
+(test
+ (name lower_precision_avx)
+ (modules lower_precision_avx)
+ (enabled_if
+  (and
+   (= %{context_name} "main")
+   (= %{architecture} "amd64")))
+ (modes native)
+ (libraries stdlib_stable))
+
+(executable
+ (name bench_conversions)
+ (modules bench_conversions)
+ (enabled_if
+  (and
+   (= %{context_name} "main")
+   (= %{architecture} "amd64")))
+ (modes native)
+ (ocamlopt_flags (:standard -O3))
+ (libraries stdlib_stable unix))

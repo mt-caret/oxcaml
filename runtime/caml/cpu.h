@@ -18,6 +18,9 @@
 #include "misc.h"
 
 #ifdef CAML_INTERNALS
+#ifdef __x86_64__
+CAMLextern bool caml_cpu_f16c;
+#endif
 CAMLextern void caml_detect_cpu_features(void);
 #endif
 

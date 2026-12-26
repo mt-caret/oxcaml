@@ -97,3 +97,82 @@ let () =
     (* Four values per word, rounded up. *)
     let a = H.Array.make 17 (H.of_bits 0) in
     assert (Obj.size (Obj.repr a) = 5))
+
+external make32 : int -> float32_u -> float32_u array = "%makearray_dynamic"
+external get32 : float32_u array -> int -> float32_u = "%array_safe_get"
+external set32 : float32_u array -> int -> float32_u -> unit = "%array_safe_set"
+
+let bits32 x = Float32.to_bits (Float32_u.to_float32 x)
+let of_bits32 x = Float32_u.of_float32 (Float32.of_bits x)
+
+(* Cross a chunk boundary, use unaligned offsets and cover every encoding. *)
+let () =
+  let len = 65539 in
+  let h = H.Array.make (len + 1) (H.of_bits 0) in
+  let b = B.Array.make (len + 1) (B.of_bits 0) in
+  let f = make32 (len + 4) (of_bits32 1l) in
+  for i = 0 to len - 1 do
+    H.Array.set h (i + 1) (H.of_bits i);
+    B.Array.set b (i + 1) (B.of_bits i)
+  done;
+  B.Array.blit_to_float32 ~src:b ~src_pos:1 ~dst:f ~dst_pos:3 ~len;
+  for i = 0 to len - 1 do
+    let expected = Int32.shift_left (Int32.of_int i) 16 in
+    assert (bits32 (get32 f (i + 3)) = expected)
+  done;
+  H.Array.blit_to_float32 ~src:h ~src_pos:1 ~dst:f ~dst_pos:3 ~len;
+  assert (bits32 (get32 f 2) = 1l);
+  assert (bits32 (get32 f (len + 3)) = 1l);
+  H.Array.blit_from_float32 ~src:f ~src_pos:3 ~dst:h ~dst_pos:1 ~len;
+  for i = 0 to len - 1 do
+    let x = Float16.of_bits (i land 0xffff) in
+    let y = Float32_u.to_float32 (get32 f (i + 3)) in
+    let z = H.Array.get h (i + 1) in
+    if Float16.is_nan x then (
+      assert (Float32.is_nan y);
+      assert (H.is_nan z))
+    else (
+      let expected = Float32.of_float (Float16.to_float x) in
+      assert (Float32.to_bits y = Float32.to_bits expected);
+      assert (H.to_bits z = i land 0xffff))
+  done
+
+let () =
+  let h = H.Array.make 18 (H.of_bits 0) in
+  let f = make32 18 (of_bits32 0l) in
+  let inputs =
+    [| 0x33000000l; 0x33000001l; 0x387fe000l; 0x3f800fffl; 0x3f801000l;
+       0x3f801001l; 0x3f803000l; 0x477fefffl; 0x477ff000l; 0xbf801000l;
+       0x80000000l; 0x7f800000l; 0x7f800001l |]
+  in
+  for i = 0 to 17 do
+    set32 f i (of_bits32 inputs.(i mod Array.length inputs))
+  done;
+  let blit = H.Array.blit_from_float32 ~src:f ~dst:h in
+  for len = 0 to 17 do
+    H.Array.set h len (H.of_bits 0x1234);
+    blit ~src_pos:0 ~dst_pos:0 ~len;
+    assert (H.to_bits (H.Array.get h len) = 0x1234);
+    for i = 0 to len - 1 do
+      let x = get32 f i in
+      let ref_bits =
+        Float16.to_bits (Float16.of_float
+          (Float32.to_float (Float32_u.to_float32 x)))
+      in
+      let check h =
+        if ref_bits land 0x7fff > 0x7c00 then assert (H.is_nan h)
+        else assert (H.to_bits h = ref_bits)
+      in
+      check (H.of_float32 x);
+      check (H.Array.get h i)
+    done
+  done;
+  blit ~src_pos:18 ~dst_pos:18 ~len:0;
+  H.Array.set h 0 (H.of_bits 42);
+  expect_bounds (fun () -> blit ~src_pos:1 ~dst_pos:0 ~len:18);
+  expect_bounds (fun () -> blit ~src_pos:0 ~dst_pos:(-1) ~len:1);
+  expect_bounds (fun () -> blit ~src_pos:0 ~dst_pos:0 ~len:(-1));
+  expect_bounds (fun () -> blit ~src_pos:max_int ~dst_pos:0 ~len:1);
+  assert (H.to_bits (H.Array.get h 0) = 42);
+  expect_bounds (fun () ->
+    H.Array.blit_to_float32 ~src:h ~src_pos:0 ~dst:f ~dst_pos:1 ~len:max_int)

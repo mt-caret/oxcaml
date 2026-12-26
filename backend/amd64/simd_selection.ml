@@ -473,9 +473,11 @@ let select_operation_sse2 ~dbg op args =
     sse_or_avx punpckhbw vpunpckhbw_X_X_Xm128 args
   | "caml_sse2_vec128_interleave_low_8" ->
     sse_or_avx punpcklbw vpunpcklbw_X_X_Xm128 args
+  | "caml_simd_vec128_interleave_high_16"
   | "caml_sse2_vec128_interleave_high_16" ->
     sse_or_avx punpckhwd vpunpckhwd_X_X_Xm128 args
-  | "caml_sse2_vec128_interleave_low_16" ->
+  | "caml_simd_vec128_interleave_low_16" | "caml_sse2_vec128_interleave_low_16"
+    ->
     sse_or_avx punpcklwd vpunpcklwd_X_X_Xm128 args
   | "caml_simd_vec128_interleave_high_64"
   | "caml_sse2_vec128_interleave_high_64" ->

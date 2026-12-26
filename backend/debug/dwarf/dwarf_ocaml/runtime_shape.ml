@@ -310,6 +310,7 @@ and simd_vec_split =
   | Int32x4
   | Int64x2
   | Float16x8
+  | Bfloat16x8
   | Float32x4
   | Float64x2
   (* 256 bit *)
@@ -318,6 +319,7 @@ and simd_vec_split =
   | Int32x8
   | Int64x4
   | Float16x16
+  | Bfloat16x16
   | Float32x8
   | Float64x4
   (* 512 bit *)
@@ -326,6 +328,7 @@ and simd_vec_split =
   | Int32x16
   | Int64x8
   | Float16x32
+  | Bfloat16x32
   | Float32x16
   | Float64x8
 
@@ -419,13 +422,14 @@ let hash_predef_unboxed = 18
 
 let runtime_layout_of_simd_vec_split : simd_vec_split -> Runtime_layout.t =
   function
-  | Int8x16 | Int16x8 | Int32x4 | Int64x2 | Float16x8 | Float32x4 | Float64x2 ->
+  | Int8x16 | Int16x8 | Int32x4 | Int64x2 | Float16x8 | Bfloat16x8 | Float32x4
+  | Float64x2 ->
     Vec128
-  | Int8x32 | Int16x16 | Int32x8 | Int64x4 | Float16x16 | Float32x8 | Float64x4
-    ->
+  | Int8x32 | Int16x16 | Int32x8 | Int64x4 | Float16x16 | Bfloat16x16
+  | Float32x8 | Float64x4 ->
     Vec256
-  | Int8x64 | Int16x32 | Int32x16 | Int64x8 | Float16x32 | Float32x16
-  | Float64x8 ->
+  | Int8x64 | Int16x32 | Int32x16 | Int64x8 | Float16x32 | Bfloat16x32
+  | Float32x16 | Float64x8 ->
     Vec512
 
 let runtime_layout_of_unboxed : unboxed -> Runtime_layout.t = function
@@ -456,6 +460,7 @@ let hash_simd_vec_split : simd_vec_split -> int = function
   | Int32x4 -> 2
   | Int64x2 -> 3
   | Float16x8 -> 4
+  | Bfloat16x8 -> 21
   | Float32x4 -> 5
   | Float64x2 -> 6
   | Int8x32 -> 7
@@ -463,6 +468,7 @@ let hash_simd_vec_split : simd_vec_split -> int = function
   | Int32x8 -> 9
   | Int64x4 -> 10
   | Float16x16 -> 11
+  | Bfloat16x16 -> 22
   | Float32x8 -> 12
   | Float64x4 -> 13
   | Int8x64 -> 14
@@ -470,6 +476,7 @@ let hash_simd_vec_split : simd_vec_split -> int = function
   | Int32x16 -> 16
   | Int64x8 -> 17
   | Float16x32 -> 18
+  | Bfloat16x32 -> 23
   | Float32x16 -> 19
   | Float64x8 -> 20
 
@@ -690,6 +697,7 @@ let print_simd_vec_split fmt svs =
     | Int32x4 -> "int32x4"
     | Int64x2 -> "int64x2"
     | Float16x8 -> "float16x8"
+    | Bfloat16x8 -> "bfloat16x8"
     | Float32x4 -> "float32x4"
     | Float64x2 -> "float64x2"
     | Int8x32 -> "int8x32"
@@ -697,6 +705,7 @@ let print_simd_vec_split fmt svs =
     | Int32x8 -> "int32x8"
     | Int64x4 -> "int64x4"
     | Float16x16 -> "float16x16"
+    | Bfloat16x16 -> "bfloat16x16"
     | Float32x8 -> "float32x8"
     | Float64x4 -> "float64x4"
     | Int8x64 -> "int8x64"
@@ -704,6 +713,7 @@ let print_simd_vec_split fmt svs =
     | Int32x16 -> "int32x16"
     | Int64x8 -> "int64x8"
     | Float16x32 -> "float16x32"
+    | Bfloat16x32 -> "bfloat16x32"
     | Float32x16 -> "float32x16"
     | Float64x8 -> "float64x8"
   in
@@ -827,6 +837,7 @@ let equal_simd_vec_split svs1 svs2 =
   | Int32x4, Int32x4
   | Int64x2, Int64x2
   | Float16x8, Float16x8
+  | Bfloat16x8, Bfloat16x8
   | Float32x4, Float32x4
   | Float64x2, Float64x2
   | Int8x32, Int8x32
@@ -834,6 +845,7 @@ let equal_simd_vec_split svs1 svs2 =
   | Int32x8, Int32x8
   | Int64x4, Int64x4
   | Float16x16, Float16x16
+  | Bfloat16x16, Bfloat16x16
   | Float32x8, Float32x8
   | Float64x4, Float64x4
   | Int8x64, Int8x64
@@ -841,13 +853,15 @@ let equal_simd_vec_split svs1 svs2 =
   | Int32x16, Int32x16
   | Int64x8, Int64x8
   | Float16x32, Float16x32
+  | Bfloat16x32, Bfloat16x32
   | Float32x16, Float32x16
   | Float64x8, Float64x8 ->
     true
-  | ( ( Int8x16 | Int16x8 | Int32x4 | Int64x2 | Float16x8 | Float32x4
-      | Float64x2 | Int8x32 | Int16x16 | Int32x8 | Int64x4 | Float16x16
-      | Float32x8 | Float64x4 | Int8x64 | Int16x32 | Int32x16 | Int64x8
-      | Float16x32 | Float32x16 | Float64x8 ),
+  | ( ( Int8x16 | Int16x8 | Int32x4 | Int64x2 | Float16x8 | Bfloat16x8
+      | Float32x4 | Float64x2 | Int8x32 | Int16x16 | Int32x8 | Int64x4
+      | Float16x16 | Bfloat16x16 | Float32x8 | Float64x4 | Int8x64 | Int16x32
+      | Int32x16 | Int64x8 | Float16x32 | Bfloat16x32 | Float32x16 | Float64x8
+        ),
       _ ) ->
     false
 

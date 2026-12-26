@@ -223,6 +223,7 @@ let rec classify ~classify_product env ty layout : _ classification =
              | `Int32x4
              | `Int64x2
              | `Float16x8
+             | `Bfloat16x8
              | `Float32x4
              | `Float64x2
              | `Int8x32
@@ -230,6 +231,7 @@ let rec classify ~classify_product env ty layout : _ classification =
              | `Int32x8
              | `Int64x4
              | `Float16x16
+             | `Bfloat16x16
              | `Float32x8
              | `Float64x4
              | `Int8x64
@@ -237,6 +239,7 @@ let rec classify ~classify_product env ty layout : _ classification =
              | `Int32x16
              | `Int64x8
              | `Float16x32
+             | `Bfloat16x32
              | `Float32x16
              | `Float64x8
              )
@@ -694,7 +697,8 @@ let rec value_kind env ~loc ~visited ~depth ~num_nodes_visited (ty : type_expr)
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec128)
   | Tconstr(p, _, _) when Path.same p Predef.path_int64x2 ->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec128)
-  | Tconstr(p, _, _) when Path.same p Predef.path_float16x8 ->
+  | Tconstr(p, _, _) when Path.same p Predef.path_bfloat16x8
+      || Path.same p Predef.path_float16x8 ->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec128)
   | Tconstr(p, _, _) when Path.same p Predef.path_float32x4 ->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec128)
@@ -708,7 +712,8 @@ let rec value_kind env ~loc ~visited ~depth ~num_nodes_visited (ty : type_expr)
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec256)
   | Tconstr(p, _, _) when Path.same p Predef.path_int64x4 ->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec256)
-  | Tconstr(p, _, _) when Path.same p Predef.path_float16x16 ->
+  | Tconstr(p, _, _) when Path.same p Predef.path_bfloat16x16
+      || Path.same p Predef.path_float16x16 ->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec256)
   | Tconstr(p, _, _) when Path.same p Predef.path_float32x8->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec256)
@@ -722,7 +727,8 @@ let rec value_kind env ~loc ~visited ~depth ~num_nodes_visited (ty : type_expr)
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec512)
   | Tconstr(p, _, _) when Path.same p Predef.path_int64x8 ->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec512)
-  | Tconstr(p, _, _) when Path.same p Predef.path_float16x32->
+  | Tconstr(p, _, _) when Path.same p Predef.path_bfloat16x32
+      || Path.same p Predef.path_float16x32 ->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec512)
   | Tconstr(p, _, _) when Path.same p Predef.path_float32x16->
     num_nodes_visited, non_nullable (Pboxedvectorval Boxed_vec512)

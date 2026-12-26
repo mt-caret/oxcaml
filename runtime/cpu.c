@@ -25,6 +25,9 @@
 #define PTWRITE_BIT (1 << 4)
 
 CAMLexport bool caml_cpu_ptwrite __attribute__((visibility("hidden")));
+#ifdef __x86_64__
+CAMLexport bool caml_cpu_f16c __attribute__((visibility("hidden")));
+#endif
 
 static void caml_cpuid(unsigned int leaf, unsigned int subleaf,
                        unsigned int *eax, unsigned int *ebx, unsigned int *ecx,
@@ -47,6 +50,12 @@ static void caml_cpuid(unsigned int leaf, unsigned int subleaf,
 CAMLexport void caml_detect_cpu_features(void) {
 
   unsigned int eax, ebx, ecx, edx;
+
+#ifdef __x86_64__
+  /* F16C requires both the CPUID bit and OS support for AVX registers. */
+  caml_cpuid(1, 0, &eax, &ebx, &ecx, &edx);
+  caml_cpu_f16c = (ecx & (1u << 29)) && __builtin_cpu_supports("avx");
+#endif
 
   caml_cpuid(PTWRITE_LEAF, PTWRITE_SUBLEAF, &eax, &ebx, &ecx, &edx);
   caml_cpu_ptwrite = (ebx & PTWRITE_BIT) != 0;

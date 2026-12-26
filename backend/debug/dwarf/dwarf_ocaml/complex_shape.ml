@@ -164,6 +164,7 @@ let translate_simd_vec_split : S.Predef.simd_vec_split -> RS.simd_vec_split =
   | Int32x4 -> Int32x4
   | Int64x2 -> Int64x2
   | Float16x8 -> Float16x8
+  | Bfloat16x8 -> Bfloat16x8
   | Float32x4 -> Float32x4
   | Float64x2 -> Float64x2
   | Int8x32 -> Int8x32
@@ -171,6 +172,7 @@ let translate_simd_vec_split : S.Predef.simd_vec_split -> RS.simd_vec_split =
   | Int32x8 -> Int32x8
   | Int64x4 -> Int64x4
   | Float16x16 -> Float16x16
+  | Bfloat16x16 -> Bfloat16x16
   | Float32x8 -> Float32x8
   | Float64x4 -> Float64x4
   | Int8x64 -> Int8x64
@@ -178,6 +180,7 @@ let translate_simd_vec_split : S.Predef.simd_vec_split -> RS.simd_vec_split =
   | Int32x16 -> Int32x16
   | Int64x8 -> Int64x8
   | Float16x32 -> Float16x32
+  | Bfloat16x32 -> Bfloat16x32
   | Float32x16 -> Float32x16
   | Float64x8 -> Float64x8
 

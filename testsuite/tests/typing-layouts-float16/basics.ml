@@ -57,3 +57,21 @@ Error: The value "x" has type "float32_u" but an expression was expected of type
        But the layout of float32_u must be a sublayout of float16
          because of the definition of pass at line 1, characters 9-39.
 |}];;
+
+let v8 (x : bfloat16x8#) = x
+let v16 (x : bfloat16x16#) = x
+let v32 (x : bfloat16x32#) = x
+[%%expect{|
+val v8 : bfloat16x8# -> bfloat16x8# = <fun>
+val v16 : bfloat16x16# -> bfloat16x16# = <fun>
+val v32 : bfloat16x32# -> bfloat16x32# = <fun>
+|}];;
+
+let bad (x : bfloat16x8#) : float16x8# = x
+[%%expect{|
+Line 1, characters 41-42:
+1 | let bad (x : bfloat16x8#) : float16x8# = x
+                                             ^
+Error: The value "x" has type "bfloat16x8#"
+       but an expression was expected of type "float16x8#"
+|}];;

@@ -83,6 +83,7 @@ type abstract_non_value_type_constr = [
   | `Int32x4
   | `Int64x2
   | `Float16x8
+  | `Bfloat16x8
   | `Float32x4
   | `Float64x2
   | `Int8x32
@@ -90,6 +91,7 @@ type abstract_non_value_type_constr = [
   | `Int32x8
   | `Int64x4
   | `Float16x16
+  | `Bfloat16x16
   | `Float32x8
   | `Float64x4
   | `Int8x64
@@ -97,6 +99,7 @@ type abstract_non_value_type_constr = [
   | `Int32x16
   | `Int64x8
   | `Float16x32
+  | `Bfloat16x32
   | `Float32x16
   | `Float64x8
   | `Mask
@@ -162,6 +165,7 @@ let simd_stable_extension_type_constrs : type_constr list = [
   `Int32x4;
   `Int64x2;
   `Float16x8;
+  `Bfloat16x8;
   `Float32x4;
   `Float64x2;
   `Int8x32;
@@ -169,6 +173,7 @@ let simd_stable_extension_type_constrs : type_constr list = [
   `Int32x8;
   `Int64x4;
   `Float16x16;
+  `Bfloat16x16;
   `Float32x8;
   `Float64x4;
   `Int8x64;
@@ -176,6 +181,7 @@ let simd_stable_extension_type_constrs : type_constr list = [
   `Int32x16;
   `Int64x8;
   `Float16x32;
+  `Bfloat16x32;
   `Float32x16;
   `Float64x8;
   `Mask;
@@ -266,6 +272,7 @@ and ident_int16x8 = ident_create "int16x8"
 and ident_int32x4 = ident_create "int32x4"
 and ident_int64x2 = ident_create "int64x2"
 and ident_float16x8 = ident_create "float16x8"
+and ident_bfloat16x8 = ident_create "bfloat16x8"
 and ident_float32x4 = ident_create "float32x4"
 and ident_float64x2 = ident_create "float64x2"
 and ident_int8x32 = ident_create "int8x32"
@@ -273,6 +280,7 @@ and ident_int16x16 = ident_create "int16x16"
 and ident_int32x8 = ident_create "int32x8"
 and ident_int64x4 = ident_create "int64x4"
 and ident_float16x16 = ident_create "float16x16"
+and ident_bfloat16x16 = ident_create "bfloat16x16"
 and ident_float32x8 = ident_create "float32x8"
 and ident_float64x4 = ident_create "float64x4"
 and ident_int8x64 = ident_create "int8x64"
@@ -280,6 +288,7 @@ and ident_int16x32 = ident_create "int16x32"
 and ident_int32x16 = ident_create "int32x16"
 and ident_int64x8 = ident_create "int64x8"
 and ident_float16x32 = ident_create "float16x32"
+and ident_bfloat16x32 = ident_create "bfloat16x32"
 and ident_float32x16 = ident_create "float32x16"
 and ident_float64x8 = ident_create "float64x8"
 and ident_mask = ident_create "mask"
@@ -337,6 +346,7 @@ let ident_of_type_constr : type_constr -> Ident.t = function
   | `Int16x8 -> ident_int16x8
   | `Int32x4 -> ident_int32x4
   | `Int64x2 -> ident_int64x2
+  | `Bfloat16x8 -> ident_bfloat16x8
   | `Float16x8 -> ident_float16x8
   | `Float32x4 -> ident_float32x4
   | `Float64x2 -> ident_float64x2
@@ -344,6 +354,7 @@ let ident_of_type_constr : type_constr -> Ident.t = function
   | `Int16x16 -> ident_int16x16
   | `Int32x8 -> ident_int32x8
   | `Int64x4 -> ident_int64x4
+  | `Bfloat16x16 -> ident_bfloat16x16
   | `Float16x16 -> ident_float16x16
   | `Float32x8 -> ident_float32x8
   | `Float64x4 -> ident_float64x4
@@ -351,6 +362,7 @@ let ident_of_type_constr : type_constr -> Ident.t = function
   | `Int16x32 -> ident_int16x32
   | `Int32x16 -> ident_int32x16
   | `Int64x8 -> ident_int64x8
+  | `Bfloat16x32 -> ident_bfloat16x32
   | `Float16x32 -> ident_float16x32
   | `Float32x16 -> ident_float32x16
   | `Float64x8 -> ident_float64x8
@@ -413,6 +425,7 @@ and path_int16x8 = Pident ident_int16x8
 and path_int32x4 = Pident ident_int32x4
 and path_int64x2 = Pident ident_int64x2
 and path_float16x8 = Pident ident_float16x8
+and path_bfloat16x8 = Pident ident_bfloat16x8
 and path_float32x4 = Pident ident_float32x4
 and path_float64x2 = Pident ident_float64x2
 and path_int8x32 = Pident ident_int8x32
@@ -420,6 +433,7 @@ and path_int16x16 = Pident ident_int16x16
 and path_int32x8 = Pident ident_int32x8
 and path_int64x4 = Pident ident_int64x4
 and path_float16x16 = Pident ident_float16x16
+and path_bfloat16x16 = Pident ident_bfloat16x16
 and path_float32x8 = Pident ident_float32x8
 and path_float64x4 = Pident ident_float64x4
 and path_int8x64 = Pident ident_int8x64
@@ -427,6 +441,7 @@ and path_int16x32 = Pident ident_int16x32
 and path_int32x16 = Pident ident_int32x16
 and path_int64x8 = Pident ident_int64x8
 and path_float16x32 = Pident ident_float16x32
+and path_bfloat16x32 = Pident ident_bfloat16x32
 and path_float32x16 = Pident ident_float32x16
 and path_float64x8 = Pident ident_float64x8
 and path_mask = Pident ident_mask
@@ -444,6 +459,7 @@ and path_unboxed_int16x8 = Path.unboxed_version path_int16x8
 and path_unboxed_int32x4 = Path.unboxed_version path_int32x4
 and path_unboxed_int64x2 = Path.unboxed_version path_int64x2
 and path_unboxed_float16x8 = Path.unboxed_version path_float16x8
+and path_unboxed_bfloat16x8 = Path.unboxed_version path_bfloat16x8
 and path_unboxed_float32x4 = Path.unboxed_version path_float32x4
 and path_unboxed_float64x2 = Path.unboxed_version path_float64x2
 and path_unboxed_int8x32 = Path.unboxed_version path_int8x32
@@ -451,6 +467,7 @@ and path_unboxed_int16x16 = Path.unboxed_version path_int16x16
 and path_unboxed_int32x8 = Path.unboxed_version path_int32x8
 and path_unboxed_int64x4 = Path.unboxed_version path_int64x4
 and path_unboxed_float16x16 = Path.unboxed_version path_float16x16
+and path_unboxed_bfloat16x16 = Path.unboxed_version path_bfloat16x16
 and path_unboxed_float32x8 = Path.unboxed_version path_float32x8
 and path_unboxed_float64x4 = Path.unboxed_version path_float64x4
 and path_unboxed_int8x64 = Path.unboxed_version path_int8x64
@@ -458,6 +475,7 @@ and path_unboxed_int16x32 = Path.unboxed_version path_int16x32
 and path_unboxed_int32x16 = Path.unboxed_version path_int32x16
 and path_unboxed_int64x8 = Path.unboxed_version path_int64x8
 and path_unboxed_float16x32 = Path.unboxed_version path_float16x32
+and path_unboxed_bfloat16x32 = Path.unboxed_version path_bfloat16x32
 and path_unboxed_float32x16 = Path.unboxed_version path_float32x16
 and path_unboxed_float64x8 = Path.unboxed_version path_float64x8
 and path_unboxed_mask = Path.unboxed_version path_mask
@@ -527,6 +545,7 @@ and type_int16x8 = tconstr path_int16x8 []
 and type_int32x4 = tconstr path_int32x4 []
 and type_int64x2 = tconstr path_int64x2 []
 and type_float16x8 = tconstr path_float16x8 []
+and type_bfloat16x8 = tconstr path_bfloat16x8 []
 and type_float32x4 = tconstr path_float32x4 []
 and type_float64x2 = tconstr path_float64x2 []
 and type_int8x32 = tconstr path_int8x32 []
@@ -534,6 +553,7 @@ and type_int16x16 = tconstr path_int16x16 []
 and type_int32x8 = tconstr path_int32x8 []
 and type_int64x4 = tconstr path_int64x4 []
 and type_float16x16 = tconstr path_float16x16 []
+and type_bfloat16x16 = tconstr path_bfloat16x16 []
 and type_float32x8 = tconstr path_float32x8 []
 and type_float64x4 = tconstr path_float64x4 []
 and type_int8x64 = tconstr path_int8x64 []
@@ -541,6 +561,7 @@ and type_int16x32 = tconstr path_int16x32 []
 and type_int32x16 = tconstr path_int32x16 []
 and type_int64x8 = tconstr path_int64x8 []
 and type_float16x32 = tconstr path_float16x32 []
+and type_bfloat16x32 = tconstr path_bfloat16x32 []
 and type_float32x16 = tconstr path_float32x16 []
 and type_float64x8 = tconstr path_float64x8 []
 and type_mask = tconstr path_mask []
@@ -550,6 +571,7 @@ and type_unboxed_int16x8 = tconstr path_unboxed_int16x8 []
 and type_unboxed_int32x4 = tconstr path_unboxed_int32x4 []
 and type_unboxed_int64x2 = tconstr path_unboxed_int64x2 []
 and type_unboxed_float16x8 = tconstr path_unboxed_float16x8 []
+and type_unboxed_bfloat16x8 = tconstr path_unboxed_bfloat16x8 []
 and type_unboxed_float32x4 = tconstr path_unboxed_float32x4 []
 and type_unboxed_float64x2 = tconstr path_unboxed_float64x2 []
 and type_unboxed_int8x32 = tconstr path_unboxed_int8x32 []
@@ -557,6 +579,7 @@ and type_unboxed_int16x16 = tconstr path_unboxed_int16x16 []
 and type_unboxed_int32x8 = tconstr path_unboxed_int32x8 []
 and type_unboxed_int64x4 = tconstr path_unboxed_int64x4 []
 and type_unboxed_float16x16 = tconstr path_unboxed_float16x16 []
+and type_unboxed_bfloat16x16 = tconstr path_unboxed_bfloat16x16 []
 and type_unboxed_float32x8 = tconstr path_unboxed_float32x8 []
 and type_unboxed_float64x4 = tconstr path_unboxed_float64x4 []
 and type_unboxed_int8x64 = tconstr path_unboxed_int8x64 []
@@ -564,6 +587,7 @@ and type_unboxed_int16x32 = tconstr path_unboxed_int16x32 []
 and type_unboxed_int32x16 = tconstr path_unboxed_int32x16 []
 and type_unboxed_int64x8 = tconstr path_unboxed_int64x8 []
 and type_unboxed_float16x32 = tconstr path_unboxed_float16x32 []
+and type_unboxed_bfloat16x32 = tconstr path_unboxed_bfloat16x32 []
 and type_unboxed_float32x16 = tconstr path_unboxed_float32x16 []
 and type_unboxed_float64x8 = tconstr path_unboxed_float64x8 []
 and type_unboxed_mask = tconstr path_unboxed_mask []
@@ -1195,6 +1219,7 @@ let decl_of_type_constr type_constr =
   | `Int64x2 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data)
       ~unboxed_jkind:Jkind.Const.Builtin.kind_of_unboxed_128bit_vectors ()
+  | `Bfloat16x8
   | `Float16x8 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data)
       ~unboxed_jkind:Jkind.Const.Builtin.kind_of_unboxed_128bit_vectors ()
@@ -1216,6 +1241,7 @@ let decl_of_type_constr type_constr =
   | `Int64x4 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data)
       ~unboxed_jkind:Jkind.Const.Builtin.kind_of_unboxed_256bit_vectors ()
+  | `Bfloat16x16
   | `Float16x16 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data)
       ~unboxed_jkind:Jkind.Const.Builtin.kind_of_unboxed_256bit_vectors ()
@@ -1237,6 +1263,7 @@ let decl_of_type_constr type_constr =
   | `Int64x8 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data)
       ~unboxed_jkind:Jkind.Const.Builtin.kind_of_unboxed_512bit_vectors ()
+  | `Bfloat16x32
   | `Float16x32 ->
     decl0 ~jkind:(builtin Jkind.Const.Builtin.immutable_data)
       ~unboxed_jkind:Jkind.Const.Builtin.kind_of_unboxed_512bit_vectors ()

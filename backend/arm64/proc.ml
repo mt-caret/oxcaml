@@ -566,6 +566,10 @@ let assemble_file infile outfile =
 
 let has_three_operand_float_ops () = false
 
+let has_f16c () = false
+
+let has_avx2 () = false
+
 let operation_supported : Cmm.operation -> bool = function
   | Caddi128 | Csubi128 | Cmuli64 _ ->
     (* CR mslater: restore after the arm DSL is merged *)

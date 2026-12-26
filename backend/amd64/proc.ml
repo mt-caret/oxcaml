@@ -893,6 +893,13 @@ let precolored_regs () =
 
 let has_three_operand_float_ops () = Arch.Extension.enabled AVX
 
+let has_f16c () =
+  not !Clflags.llvm_backend && Arch.Extension.enabled AVX
+  && Arch.Extension.enabled F16C
+
+let has_avx2 () =
+  not !Clflags.llvm_backend && Arch.Extension.enabled AVX2
+
 let operation_supported = function
   | Cpopcnt -> Arch.Extension.enabled POPCNT
   | Creinterpret_cast (V256_of_vec (Vec128 | Vec256) | V128_of_vec Vec256)
